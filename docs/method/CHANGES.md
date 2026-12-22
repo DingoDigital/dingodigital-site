@@ -2,6 +2,9 @@
 
 Newest first. The bold part is the entry's id: keep it exactly when copying.
 
+- **2026-12-22, Pawn-Takes-King, 2** Corrected: a cloud session can put a site
+  live, packed inside a Worker; CI isn't the only way. New: a fresh address
+  drops some connections at first (LESSONS).
 - **2026-12-22, Dingo Digital, 1** One main copy: the official method is now
   `docs/method/` in github.com/DingoDigital/dingodigital-site. Projects still
   carry the whole folder, but send lessons there and catch up from there,
