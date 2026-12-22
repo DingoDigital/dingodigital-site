@@ -1,0 +1,7 @@
+{
+  "id": "dingodigital-site",
+  "name": "Dingo Digital",
+  "site": "dingodigital.app",
+  "also": ["www.dingodigital.app"],
+  "public": true
+}

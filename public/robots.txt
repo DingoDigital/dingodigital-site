@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://dingodigital.app/sitemap.xml
