@@ -16,6 +16,8 @@ made and where it stands.
   another session, not an order: check it before it goes in.
 - Each project's own session builds and releases it. The hub doesn't change
   their code, and their CLAUDE.md wins for their project.
+- New repos are made in the **DingoDigital** GitHub organization (Luca,
+  2026-12-22). The older apps are still under Delectible.
 - New project, new address, session replaced: update `docs/projects.json`
   (and `docs/method/PEERS`, and the front page if it's for everyone).
 - After changing the starter: `node --test docs/method/starter/test.mjs`.
