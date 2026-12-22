@@ -12,4 +12,11 @@ The front page of Dingo Digital: a pixel dingo, and the apps.
   `dingodigital-site`. `www` goes to the main address. No secrets in here: the
   Cloudflare key comes from the machine that runs it.
 
+This repo is also the hub for all Dingo Digital software:
+
+- `docs/method/`: the official Development Method. Other projects carry copies.
+- `docs/projects.json`: every project, its address and its planner.
+- `node tool/status.mjs`: where they all stand right now, read live.
+- `docs/STATUS.md`: open ends that code can't show.
+
 Fonts: Handjet and Figtree (SIL Open Font License).

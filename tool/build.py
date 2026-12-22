@@ -67,7 +67,7 @@ APPS = [
   ('tonight', 'Tonight', 'Less scrolling, more watching. Decide on a movie before the popcorn is cold.',
    [('Open Tonight', 'https://tonight.dingodigital.app/')]),
   ('chess', 'Pawn Takes King', 'A chess trainer. See two or three good paths on every move, then practise on your own games.',
-   [('Start training', 'https://chess.darkroomcamera.app/')]),
+   [('Start training', 'https://chess.dingodigital.app/')]),
 ]
 apps = ''.join(f'''
       <li>
