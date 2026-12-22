@@ -22,4 +22,7 @@ live on each project's planner, not here. Checked 2026-12-22.
   Duel's repo. The next one from Duel's own session is 9.
 - Roadie and Sisyphus have no copy of the method yet.
 - Pawn Takes King has no `main` branch yet, so `PEERS` names its work branch.
-- The starter's Android and iPhone builds haven't been run on GitHub yet.
+- The starter: web publishing has worked for real. A web project's `.apk` and
+  `.aab` were built but never opened on a phone. Not run yet: the GitHub
+  builds, Flutter's `.apk`, TestFlight and Play. Luca said to wait; Tonight's
+  session will say when they've run.
