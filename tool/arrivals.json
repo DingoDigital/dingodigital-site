@@ -17,7 +17,7 @@
    "shade": "linear-gradient(#0000,#140b06cc 70%)",
    "dim": "linear-gradient(#0a050333,#0a0503e6 65%)",
    "wood": "https://darkroomcamera.app/img/wood.jpg",
-   "inside": false
+   "inside": true
   },
   "opening": "11d9864f1457"
  }
