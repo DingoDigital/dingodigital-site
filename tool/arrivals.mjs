@@ -38,7 +38,7 @@ const APPS = {
     // His page's first picture, drawn without a script: our way in ends on this very copy.
     if (/<script|<iframe|\son\w+=|javascript:|https?:/i.test(own) || !['id="ff"', 'ff-land', 'ff-figure', 'clipPath'].every(k => own.includes(k))) throw new Error('the first picture is built differently now: look at `boulder` in public/go.js');
     fs.writeFileSync(path.join(import.meta.dirname, '../public/sisyphus-opening.html'), own + '\n');
-    const [day, night] = [...own.matchAll(/html,body\{background:linear-gradient\((#\w{6})/g)].map(m => m[1]);
+    const [day, night] = [...own.matchAll(/html(?:,body)?\{background:linear-gradient\((#\w{6})/g)].map(m => m[1]);
     return [{way: 'boulder', url, color: day, night, picture: '/sisyphus-opening.html', flutter: opens(url), inside: inside(url)}, own];
   },
 };

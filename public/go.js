@@ -177,7 +177,7 @@ void main() {
     const own = await picture(src), host = add('div', 'z-index:99;clip-path:inset(0 100% 0 0)'), root = host.attachShadow({ mode: 'open' }), W = innerWidth;
     root.innerHTML = `<div class="back" style="position:absolute;inset:0;background:${color}"></div><div class="sky" style="position:absolute;inset:0;top:${installed() ? 'env(safe-area-inset-top)' : 0}">${own}</div>`;
     const sky = root.querySelector('.sky'), ff = root.querySelector('#ff'), H = sky.clientHeight;
-    root.querySelector('style').textContent = root.querySelector('style').textContent.replace(/100d?vh/g, H + 'px').replaceAll(':root', ':host').replaceAll('html,body', '.sky') + '#ff{position:absolute!important}'; // inside the space below the camera hole
+    root.querySelector('style').textContent = root.querySelector('style').textContent.replace(/([\d.]+)d?vh\b/g, (_, n) => n * H / 100 + 'px').replaceAll(':root', ':host').replace(/html(,body)?(?=\{)/g, '.sky') + '#ff{position:absolute!important;z-index:0!important}'; // inside the space below the camera hole
     const man = root.querySelector('.ff-figure'), body = man.querySelector('.ff-fig'), rim = man.querySelector('clipPath circle'), at = ['cx', 'cy', 'r'].map((k) => +rim.getAttribute(k));
     // The stone gets its own layer. Its marks turn, the light on it stays: the first shapes are the light, the rest the marks.
     const stone = man.cloneNode(true); stone.querySelector('.ff-fig').remove(); stone.querySelectorAll('[id]').forEach((e) => { e.id += '-2'; });
