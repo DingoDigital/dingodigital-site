@@ -2,6 +2,8 @@
 
 Newest first. The bold part is the entry's id: keep it exactly when copying.
 
+- **2026-12-23, Dingo Digital, 6** Lesson from Sisyphus: your own service worker
+  next to Flutter's (LESSONS).
 - **2026-12-23, Dingo Digital, 5** `spar/`: a skill (`/spar`) in which opposed
   agents develop an idea over several rounds. Offer it for open goals (METHOD).
   `catch_up.sh` links it into `.claude/skills/`, and only commits that link where

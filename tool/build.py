@@ -128,9 +128,9 @@ APPS = [
    [('Open Tonight', 'https://tonight.dingodigital.app/')]),
   ('chess', 'Pawn Takes King', 'A chess trainer. See two or three good paths on every move, then practise on your own games.',
    [('Start training', 'https://chess.dingodigital.app/')]),
-  # Not in a store yet: server/index.js finds the newest build on GitHub.
+  # Neither is in a store yet: server/index.js finds the newest build on GitHub.
   ('sisyphus', 'Sisyphus', 'A focus timer. Push the boulder up the mountain while you work, then rest in the valley.',
-   [('Get it for Android', '/api/get/sisyphus'), ('iPhone file', '/api/get/sisyphus?ios')]),
+   [('Start a climb', 'https://sisyphus.dingodigital.app/'), ('Android', '/api/get/sisyphus'), ('iPhone file', '/api/get/sisyphus?ios')]),
   ('roadie', 'Roadie', 'A music player for car screens, with big buttons. It plays the music files you already have.',
    [('Get it for Android', '/api/get/roadie')]),
 ]
