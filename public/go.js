@@ -137,16 +137,22 @@ void main() {
   // Installed as an app, Chrome shows its bar as soon as you leave this address. So there the other app opens inside this window.
   // Only for apps whose site allows it (`inside`: its frame-ancestors header names us). Back closes it again.
   const installed = () => ['standalone', 'fullscreen', 'minimal-ui'].some((m) => matchMedia(`(display-mode: ${m})`).matches) || navigator.standalone === true;
-  function inside(a) {
+  // The strips behind the phone's status and gesture bars show our page: they take the app's colour, and the app may
+  // tell a new one as it goes: parent.postMessage({ type: 'page-colour', colour: '#rrggbb' }, 'https://dingodigital.app').
+  function strips(colour) { theme.content = html.style.backgroundColor = body.style.backgroundColor = colour; }
+  function inside(a, colour) {
     const name = document.title, f = document.createElement('iframe'), cover = made.slice();
     f.allow = 'autoplay; fullscreen; screen-wake-lock; clipboard-read; clipboard-write; web-share; gamepad';
     f.title = a.closest('li').querySelector('h2').textContent; f.src = a.href;
     f.style.cssText = 'position:fixed;left:0;top:env(safe-area-inset-top);width:100%;height:calc(100% - env(safe-area-inset-top));border:0;z-index:98;opacity:0';
     history.pushState({ app: a.href }, ''); document.title = f.title;
-    const shut = undo; undo = () => { document.title = name; body.inert = false; shut?.(); };
+    const back = add('div', `z-index:97;visibility:hidden;background:${colour}`), paint = (c) => { strips(c); back.style.background = c; };
+    const heard = (e) => { if (e.source === f.contentWindow && e.origin === new URL(a.href).origin && e.data?.type === 'page-colour' && /^#[0-9a-f]{6}$/i.test(e.data.colour)) paint(e.data.colour); };
+    addEventListener('message', heard); paint(colour);
+    const shut = undo; undo = () => { removeEventListener('message', heard); document.title = name; body.inert = false; shut?.(); };
     made.push(f); body.inert = true; html.append(f);
-    // The last picture of the way in stays, and then lies behind the app's page: they're the same picture.
-    const show = () => { f.style.opacity = 1; f.focus(); cover.forEach((e) => { if (e.style.zIndex > 0) e.style.zIndex = 97; }); };
+    // The last picture of the way in stays until the app's page is there: they're the same picture. Then its plain colour lies behind.
+    const show = () => { f.style.opacity = 1; f.focus(); back.style.visibility = ''; cover.forEach((e) => { if (e.style.zIndex > 0) e.style.zIndex = 96; }); };
     f.onload = show; giveUp = setTimeout(show, 8000);
   }
   addEventListener('popstate', (e) => { if (busy && !e.state?.app) reset(); });
@@ -158,7 +164,7 @@ void main() {
   const play = (ms, draw) => { let t = 0; return frames((dt) => { t = Math.min(1, t + dt * 1000 / ms); draw(t); return t === 1; }); };
   function reset() {
     clearTimeout(giveUp); busy = false; made.forEach((e) => e.remove()); made = [];
-    if (undo) undo(); undo = null; html.classList.remove('going');
+    if (undo) undo(); undo = null; html.style.backgroundColor = body.style.backgroundColor = ''; html.classList.remove('going');
     if (theme.dataset.was) { theme.content = theme.dataset.was; delete theme.dataset.was; }
   }
   addEventListener('pageshow', (e) => { if (e.persisted) reset(); }); // back again: the page as it was
@@ -171,8 +177,9 @@ void main() {
     const look = { ...JSON.parse(a.dataset.way), ...fresh[a.href] }, way = WAYS[look.way];
     if (!way) return;
     e.preventDefault(); busy = true; html.classList.add('going');
-    const b = a.getBoundingClientRect(), go = () => { if (look.inside && installed()) return inside(a); giveUp = setTimeout(reset, 12000); location.assign(a.href); };
+    const b = a.getBoundingClientRect(), go = () => { if (look.inside && installed()) return inside(a, look.color); giveUp = setTimeout(reset, 12000); location.assign(a.href); };
     theme.dataset.was = theme.content; theme.content = look.color;
+    if (look.inside && installed()) html.style.backgroundColor = look.color;
     // What the app starts with, fetched under the animation. Opening the page would throw away a half-finished download, so it waits for them (3.5 s at most).
     const files = (document.createElement('link').relList.supports('prefetch') && look.load || []).map(([href, plain]) => new Promise((ok) => { const l = document.createElement('link'); l.rel = 'prefetch'; if (plain) l.crossOrigin = 'anonymous'; l.onload = l.onerror = ok; l.href = href; document.head.append(l); }));
     loaded = !files.length;
