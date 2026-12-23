@@ -123,7 +123,7 @@ APPS = [
   ('darkroom', 'Darkroom', 'A film camera. Pick a film, shoot, and wait for your photos to develop.',
    [('See Darkroom', 'https://darkroomcamera.app/'), ('Google Play', 'https://play.google.com/store/apps/details?id=com.dingo.darkroom'), ('App Store', 'https://apps.apple.com/us/app/darkroom-a-film-camera/id6826318702')]),
   ('duel', 'Duel', 'Card and board games with your friends. Send one link and everyone is at the table.',
-   [('Play in your browser', 'https://duel.darkroomcamera.app/')]),
+   [('Play in your browser', 'https://duel.dingodigital.app/')]),
   ('tonight', 'Tonight', 'Less scrolling, more watching. Decide on a movie before the popcorn is cold.',
    [('Open Tonight', 'https://tonight.dingodigital.app/')]),
   ('chess', 'Pawn Takes King', 'A chess trainer. See two or three good paths on every move, then practise on your own games.',
