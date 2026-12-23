@@ -17,7 +17,7 @@ const APPS = {
     // The ghost's opening is drawn in Dart: its source is public.
     const src = ['launch_curtain', 'launch_sim'].map(f => get(`https://raw.githubusercontent.com/Delectible/Duel/main/lib/core/startup/${f}.dart`)).join('');
     const css = find(page, /<style>([\s\S]*?)<\/style>/, 'the page style');
-    return [{way: 'goop', url, color: find(css, /html, body \{[^}]*background: (#\w{6})/, 'the yellow'), live: url + 'manifest.json', inside: inside(url)}, css + find(page, /(<div id="loading"[\s\S]*?<\/div>\s*<\/div>)/, 'the loading part') + src];
+    return [{way: 'goop', url, color: find(css, /html, body \{[^}]*background: (#\w{6})/, 'the yellow'), live: url + 'manifest.json', flutter: true, inside: inside(url)}, css + find(page, /(<div id="loading"[\s\S]*?<\/div>\s*<\/div>)/, 'the loading part') + src];
   },
   darkroom() {
     const url = 'https://darkroomcamera.app/', css = get(url + 'style.css'), page = get(url);
@@ -25,6 +25,16 @@ const APPS = {
     const dim = css.match(/prefers-color-scheme:dark\)\{\s*body::before\{background:(linear-gradient\([^;}]*\))\}/)?.[1] ?? shade;
     const parts = [table, shade, ...css.match(/\.hero-print[^{]*\{[^}]*\}|@keyframes develop\{(?:[^{}]*\{[^}]*\})*\}|\.pre [^{]*\{[^}]*\}/g) ?? []];
     return [{way: 'print', url, color: find(table, /background:(#\w{6})/, 'the dark'), shade, dim, wood: new URL(find(table, /url\(([^)]+)\)/, 'the wood').replace(/^data:.*/, '/img/wood.jpg'), url).href, inside: inside(url)}, parts.join('') + get('https://raw.githubusercontent.com/Delectible/Darkroom/main/lib/features/studio/studio_snapshot.dart') + find(page, /(<figure class="hero-print"[\s\S]*?<\/figure>)/, 'the print')];
+  },
+  tonight() {
+    const url = 'https://tonight.dingodigital.app/', page = get(url), logo = decodeURIComponent(find(page, /rel="icon" href="data:image\/svg\+xml,([^"]+)"/, 'the ticket'));
+    const wait = find(page, /(<div id="[\w-]+"[^>]*>(?:(?!<\/body>)[\s\S]){0,400})<\/body>/, 'the waiting line');
+    return [{way: 'ticket', url, color: find(page, /name="theme-color" content="(#\w{6})"/, 'the dark'), gold: find(logo, /fill='(#\w{6})'/, 'the gold'), shape: find(logo, / d='([^']+)'/, 'the shape'), inside: inside(url)}, logo + wait];
+  },
+  sisyphus() {
+    const url = 'https://sisyphus.dingodigital.app/', page = get(url), css = find(page, /<style>([\s\S]*?)<\/style>/, 'the page style'), icon = url + 'icons/Icon-192.png';
+    return [{way: 'boulder', url, color: find(css, /html, body \{[^}]*background: (#\w{6})/, 'the paper'), night: find(css, /prefers-color-scheme: dark\)[^#]*(#\w{6})/, 'the night'), icon, flutter: true, inside: inside(url)},
+      css + find(page, /(<div id="load">[\s\S]*?<\/div>)/, 'the loading part') + execFileSync('curl', ['-sfL', '-m', '20', icon]).toString('base64')];
   },
 };
 const out = {...old}; let news = 0;

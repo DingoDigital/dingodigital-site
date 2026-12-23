@@ -11,7 +11,7 @@ The front page of Dingo Digital: a pixel dingo, and the apps.
   (needs Pillow). Don't edit `public/index.html` by hand.
 - `node tool/shots.cjs` takes pictures on five screen sizes, day and night, into `shots/`,
   and redraws the share picture (needs Playwright).
-- Tapping through to Duel or Darkroom plays that app's own way in (`public/go.js`)
+- Tapping through to Duel, Darkroom, Tonight or Sisyphus plays that app's own way in (`public/go.js`)
   and ends on the exact picture its page opens with. `tool/arrivals.json` holds the
   colours and a mark of each opening. `node tool/arrivals.mjs` (also run by
   `status.mjs`) compares them with the live apps: it updates colours by itself and

@@ -5,6 +5,7 @@
    "url": "https://duel.dingodigital.app/",
    "color": "#FFC745",
    "live": "https://duel.dingodigital.app/manifest.json",
+   "flutter": true,
    "inside": true
   },
   "opening": "f678b4ac391b"
@@ -20,5 +21,28 @@
    "inside": true
   },
   "opening": "11d9864f1457"
+ },
+ "tonight": {
+  "look": {
+   "way": "ticket",
+   "url": "https://tonight.dingodigital.app/",
+   "color": "#1b1130",
+   "gold": "#ffb938",
+   "shape": "M4 2h32a2 2 0 0 1 2 2v5.500a4.500 4.500 0 0 0 0 9V24a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-5.500a4.500 4.500 0 0 0 0-9V4a2 2 0 0 1 2-2zM25.500 17A7 7 0 1 1 19 7a5.600 5.600 0 0 0 6.500 10z",
+   "inside": false
+  },
+  "opening": "69a3fb235e5d"
+ },
+ "sisyphus": {
+  "look": {
+   "way": "boulder",
+   "url": "https://sisyphus.dingodigital.app/",
+   "color": "#F3EEE4",
+   "night": "#121318",
+   "icon": "https://sisyphus.dingodigital.app/icons/Icon-192.png",
+   "flutter": true,
+   "inside": false
+  },
+  "opening": "a6534efb1773"
  }
 }
