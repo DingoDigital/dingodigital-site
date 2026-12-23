@@ -17,6 +17,6 @@ This repo is also the hub for all Dingo Digital software:
 - `docs/method/`: the official Development Method. Other projects carry copies.
 - `docs/projects.json`: every project, its address and its planner.
 - `node tool/status.mjs`: where they all stand right now, read live.
-- `docs/STATUS.md`: open ends that code can't show.
+- `hub/`: the hub page, one tab per app with its live planner.
 
 Fonts: Handjet and Figtree (SIL Open Font License).

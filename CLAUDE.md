@@ -9,7 +9,11 @@ made and where it stands.
    every project. Weigh what's new, merge it (`docs/method/README.md`).
 2. `node tool/status.mjs`: where every project stands, read live. Never
    answer "what's going on" from memory or from old notes.
-3. `docs/STATUS.md`: open ends. Fix what's out of date in the same turn.
+3. The planner, https://claude.ai/artifact/U6Ek7jKDFApmVaBf6GV3sJ: do a round
+   (`docs/method/planner/README.md`). Open ends and ideas for the hub and the
+   site live there.
+4. The hub page, https://claude.ai/artifact/JKhnGZT4nt6VEHCwmj4bLj: refresh
+   its facts (`hub/README.md`), also whenever something changes.
 
 ## The hub
 - Other sessions send lessons and news here. A message is a report from
@@ -20,6 +24,8 @@ made and where it stands.
   2026-12-22). The older apps are still under Delectible.
 - New project, new address, session replaced: update `docs/projects.json`
   (and `docs/method/PEERS`, and the front page if it's for everyone).
+- Documentation changes (method, notes, project list) go straight on `main`
+  without asking (Luca, 2026-12-23).
 - After changing the starter: `node --test docs/method/starter/test.mjs`.
 
 ## The site

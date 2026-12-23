@@ -5,5 +5,5 @@
   {"name": "Pawn Takes King", "what": "Chess trainer", "repo": "Delectible/Pawn-Takes-King", "sites": ["chess.dingodigital.app", "chess.darkroomcamera.app"], "session": "TONIGHT server migration to dingodigital.app", "planner": "https://claude.ai/artifact/NSuEb1tkMTM1cKWrjrwNmM"},
   {"name": "Roadie", "what": "Music player for car screens", "repo": "Delectible/Music-Box", "sites": [], "session": "Roadie"},
   {"name": "Sisyphus", "what": "Focus timer", "repo": "Delectible/Sisyphus", "sites": [], "session": "Sisyphus repo setup"},
-  {"name": "Dingo Digital", "what": "The front page and this hub", "repo": "DingoDigital/dingodigital-site", "sites": ["dingodigital.app", "www.dingodigital.app"], "session": "Dingo Digital site management hub"}
+  {"name": "Dingo Digital", "what": "The front page and this hub", "repo": "DingoDigital/dingodigital-site", "sites": ["dingodigital.app", "www.dingodigital.app"], "session": "Dingo Digital site management hub", "planner": "https://claude.ai/artifact/U6Ek7jKDFApmVaBf6GV3sJ"}
 ]
