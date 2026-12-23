@@ -24,7 +24,9 @@ The front page of Dingo Digital: a pixel dingo, and the apps.
   way to say two sites belong together; `scope_extensions` is desktop only). So
   there `go.js` opens the app inside this window, and Back closes it. Only for an
   app whose own site allows it: `frame-ancestors` in its headers names
-  `https://dingodigital.app` (read by `arrivals.mjs`, then build and deploy). The strips
+  `https://dingodigital.app` (read by `arrivals.mjs`, then build and deploy). The app is full
+  screen (`display` in the manifest): Android paints the bottom bar in the installed
+  app's saved colour, whatever the page does (Luca, 2026-12-23). The strips
   behind the phone's own bars take the app's colour; the app can send a new one:
   `parent.postMessage({ type: 'page-colour', colour: '#rrggbb' }, 'https://dingodigital.app')`.
 - Sisyphus and Roadie aren't in a store: their buttons go through

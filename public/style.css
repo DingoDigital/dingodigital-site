@@ -26,7 +26,7 @@ a { color: inherit; font-weight: 600; text-underline-offset: .22em; text-decorat
 a:hover { text-decoration-thickness: 4px; }
 a:focus-visible { outline: 3px solid var(--bone); outline-offset: 3px; }
 
-.sky { position: relative; overflow: hidden; color: var(--ink);
+.sky { position: relative; overflow: hidden; color: var(--ink); padding-top: env(safe-area-inset-top);
   background: linear-gradient(var(--s1) 0 46%, var(--s2) 46% 62%, var(--s3) 62% 76%, var(--s4) 76%); }
 .wrap { position: relative; max-width: calc(1240px + var(--pad) * 2); margin: auto; padding: 0 var(--pad); }
 .words { position: relative; z-index: 2; padding: calc(var(--px) * 4) 0 calc(var(--px) * 11); }

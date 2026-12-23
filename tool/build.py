@@ -177,6 +177,6 @@ def icon(name, size, cell, cut=()):
 STEPS = (4, 2, 1, 1)
 for a in (('icon-512', 512, 18, STEPS), ('icon-192', 192, 6, STEPS), ('icon-round-512', 512, 16), ('icon-round-192', 192, 6), ('icon-180', 180, 6), ('favicon', 48, 2)): icon(*a)
 (PUB / 'site.webmanifest').write_text(json.dumps({
-  'name': 'Dingo Digital', 'short_name': 'Dingo Digital', 'description': ABOUT, 'id': '/', 'start_url': '/', 'scope': '/', 'display': 'standalone',
+  'name': 'Dingo Digital', 'short_name': 'Dingo Digital', 'description': ABOUT, 'id': '/', 'start_url': '/', 'scope': '/', 'display': 'fullscreen',
   'background_color': '#A9C6EE', 'theme_color': '#A9C6EE',
   'icons': [{'src': f'/img/icon{r}-{n}.png', 'sizes': f'{n}x{n}', 'type': 'image/png', 'purpose': p} for r, p in (('', 'any'), ('-round', 'maskable')) for n in (192, 512)]}, indent=1) + '\n')
