@@ -5,9 +5,9 @@
    "url": "https://duel.dingodigital.app/",
    "color": "#FFC745",
    "live": "https://duel.dingodigital.app/manifest.json",
-   "inside": false
+   "inside": true
   },
-  "opening": "a74d9f46d149"
+  "opening": "51909c659128"
  },
  "darkroom": {
   "look": {
