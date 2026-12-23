@@ -20,8 +20,9 @@ const APPS = {
   darkroom() {
     const url = 'https://darkroomcamera.app/', css = get(url + 'style.css'), page = get(url);
     const table = find(css, /(body::after\{[^}]*\})/, 'the table'), shade = find(css, /body::before\{[^}]*background:(linear-gradient\([^;]*\));/, 'the shade');
+    const dim = css.match(/prefers-color-scheme:dark\)\{\s*body::before\{background:(linear-gradient\([^;}]*\))\}/)?.[1] ?? shade;
     const parts = [table, shade, ...css.match(/\.hero-print[^{]*\{[^}]*\}|@keyframes develop\{(?:[^{}]*\{[^}]*\})*\}|\.pre [^{]*\{[^}]*\}/g) ?? []];
-    return [{way: 'print', url, color: find(table, /background:(#\w{6})/, 'the dark'), shade, wood: new URL(find(table, /url\(([^)]+)\)/, 'the wood'), url).href}, parts.join('') + find(page, /(<figure class="hero-print"[\s\S]*?<\/figure>)/, 'the print')];
+    return [{way: 'print', url, color: find(table, /background:(#\w{6})/, 'the dark'), shade, dim, wood: new URL(find(table, /url\(([^)]+)\)/, 'the wood').replace(/^data:.*/, '/img/wood.jpg'), url).href}, parts.join('') + get('https://raw.githubusercontent.com/Delectible/Darkroom/main/lib/features/studio/studio_snapshot.dart') + find(page, /(<figure class="hero-print"[\s\S]*?<\/figure>)/, 'the print')];
   },
 };
 const out = {...old}; let news = 0;

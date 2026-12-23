@@ -101,33 +101,35 @@ void main() {
     });
   }
 
-  // Darkroom: a flash, and this page is a print on Darkroom's table. It un-develops, the lamp goes out; there the lamp comes on and a print develops.
-  function print({ color, shade, wood }, at) {
-    const W = innerWidth, H = innerHeight, y = scrollY, side = Math.min(W - 40, H * .62, 520), pad = side * .055, foot = side * .2;
-    const left = (W - side) / 2, up = Math.max(pad + 8, Math.min(H - side - foot - 8, at.y - side / 2));
-    const old = [html.style.cssText, body.style.cssText];
-    undo = () => { [html.style.cssText, body.style.cssText] = old; body.getAnimations().forEach((a) => a.cancel()); scrollTo({ top: y, behavior: 'instant' }); };
-    const sky = getComputedStyle(body).backgroundColor;
-    add('div', `z-index:-2;background:${color}`);
-    const table = add('div', `z-index:-2;background:url(${wood}) center top/cover`);
-    add('div', `z-index:-1;background:${shade}`);
-    html.style.background = color;
-    body.style.cssText = `position:fixed;inset:0;margin:0;height:100%;overflow:hidden;background:${sky};will-change:transform,filter;filter:drop-shadow(0 0 0 #0000)`;
-    body.scrollTop = y;
-    const frame = add('div', `position:absolute;z-index:50;inset:auto;box-sizing:content-box;left:${left - pad}px;top:${y + up - pad}px;width:${side}px;height:${side}px;border:solid #F3EEE6;border-width:${pad}px ${pad}px ${foot}px;opacity:0`, body);
-    const flash = add('div', 'z-index:99;background:#fff');
-    const size = Math.min(1, 150 / side + .28), cx = left + side / 2, cy = up + (side + foot - pad) / 2;
-    const cut = `inset(${up - pad}px ${W - left - side - pad}px ${H - up - side - foot}px ${left - pad}px)`;
-    const there = `translate(${W / 2 - cx}px, ${H * .36 - cy}px) rotate(-3deg) scale(${size})`;
-    body.style.transformOrigin = `${cx}px ${cy}px`;
-    body.animate([{ clipPath: 'inset(0)', transform: 'none', offset: 0 }, { clipPath: cut, transform: 'none', offset: .16, easing: 'cubic-bezier(.3,1.35,.5,1)' }, { clipPath: cut, transform: there, offset: 1 }], { duration: 620, fill: 'both' });
-    return play(1620, (t) => {
-      const ms = t * 1620; // the flash; then from 780 the picture goes back into the paper, from 960 the light goes
-      flash.style.opacity = ms < 60 ? ms / 60 : clamp(1 - (ms - 60) / 300);
-      frame.style.opacity = ms > 60 ? 1 : 0;
-      const back = ease(clamp((ms - 780) / 480)), dark = ease(clamp((ms - 960) / 480)), gone = ease(clamp((ms - 1240) / 330));
-      if (back) body.style.filter = `sepia(${back}) saturate(${1 + back * 1.4}) hue-rotate(${-28 * back}deg) brightness(${1 - .8 * back})`;
-      table.style.opacity = 1 - dark; body.style.opacity = 1 - gone;
+  // Darkroom: its own Studio snapshot (Darkroom, lib/features/studio/studio_snapshot.dart, same moments and numbers): a flash,
+  // and this screen, just as it was, is a print held up over the wooden table; it drops, lands, settles. Then only the table is left: the one on Darkroom's page.
+  function print({ color, shade, dim, wood }) {
+    const W = html.clientWidth, H = innerHeight, y = scrollY, old = [html.style.cssText, body.style.cssText], sky = getComputedStyle(body).backgroundColor;
+    undo = () => { [html.style.cssText, body.style.cssText] = old; scrollTo({ top: y, behavior: 'instant' }); };
+    // The table lies exactly as on Darkroom's page (its style.css).
+    const lay = 'inset:0 auto auto 0;width:100vw;height:100vh;height:100lvh;';
+    add('div', `${lay}z-index:-2;background:${color} url(${wood}) center top/cover`);
+    add('div', `${lay}z-index:-1;background:${matchMedia('(prefers-color-scheme: dark)').matches ? dim : shade}`);
+    const white = add('div', 'z-index:99;background:#fff;opacity:0');
+    const side = Math.min(W, H) * .055, foot = side * 2.4, tall = H + side + foot; // the print: this screen, with paper round it
+    const held = Math.min(W * .78 / (W + side * 2), H * .6 / tall);
+    const span = (t, from, to) => clamp((t - from) / (to - from)), snap = 112, long = 2200, HELD = .26, LAND = .58, SETTLED = .76, leave = 420;
+    let up = false;
+    return play(snap + long * SETTLED + leave, (part) => {
+      const ms = part * (snap + long * SETTLED + leave), t = (ms - snap) / long;
+      if (t < 0) { white.style.opacity = ms / snap; return; }
+      if (!up) { // under the white: the page stops being a page, scrolled where it was
+        up = true; html.style.background = color;
+        body.style.cssText = `position:fixed;top:0;left:0;width:${W}px;height:${H}px;margin:0;overflow:hidden;background:${sky};will-change:transform,opacity`;
+        body.scrollTop = y;
+      }
+      white.style.opacity = (1 - span(t, 0, .14)) ** 1.7;
+      const drop = span(t, HELD, LAND) ** 3, lift = 1 - drop, settle = span(t, LAND, SETTLED), s = Math.sin;
+      const size = held * (1 - .36 * drop + s(settle * Math.PI) * (1 - settle) * .035), turn = -.07 * drop + .025 * s(settle * Math.PI * 1.5) * (1 - settle);
+      const px = (v) => v / size + 'px'; // the shadow's sizes are the screen's, not the shrunken page's
+      body.style.transform = `translate(0, ${H * .06 * drop}px) rotate(${turn}rad) scale(${size}) translate(0, ${(side - foot) / 2}px)`;
+      body.style.boxShadow = `0 0 0 ${side}px #F3EEE6, 0 ${foot - side}px 0 ${side}px #F3EEE6, ${px(2 + 10 * lift)} ${foot - side + (4 + 36 * lift) / size}px ${px(6 + 34 * lift)} ${side}px rgba(0, 0, 0, ${.35 + .2 * drop})`;
+      body.style.opacity = 1 - ease(span(ms, snap + long * SETTLED, snap + long * SETTLED + leave));
     });
   }
   const WAYS = { goop, print };
