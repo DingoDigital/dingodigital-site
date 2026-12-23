@@ -169,58 +169,53 @@ void main() {
     });
   }
 
-  // Sisyphus: the boulder rolls right over this page, and his hill is behind it. Then, as it goes, it comes rolling back down,
-  // rocks to a stop, and the whole scene shrinks into the icon his page opens with. Numbers: Sisyphus, tool/icon/make_icons.py.
-  function boulder({ color, icon }) {
-    const [g, W, H] = flat(), pic = new Image(); pic.src = icon;
-    const S = Math.min(W * 1.25, H), big = H * .57, line = [[-9, 4.67], [-1, 1.3], [-.1, .92], [.3, .74], [.62, .69], [2, .5], [9, -.47]], REST = .47, PASS = 900, BACK = 640, STOP = 1950, SHRINK = 480;
-    const ground = (x) => { let i = 0; while (x > line[i + 1][0]) i++; const [a, b] = [line[i], line[i + 1]]; return a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]); };
-    const dots = Array.from({ length: 70 }, (_, i) => { const a = i * 2.4 + Math.sin(i * 5.1) * .5, r = Math.sqrt((i + .5) / 70) * .95; return [Math.cos(a) * r, Math.sin(a) * r, i % 9 ? .008 + (i * 7 % 5) * .006 : .09 + (i % 4) * .022, i % 3]; });
-    // One stone, radius 1: its light stays put, its marks go round.
-    function stone(x, y, r, turn) {
-      g.save(); g.translate(x, y); g.scale(r, r); g.beginPath(); g.arc(0, 0, 1, 0, 7); g.clip();
-      const l = g.createRadialGradient(-.42, -.5, .05, -.2, -.25, 1.32); l.addColorStop(0, '#E2D6C4'); l.addColorStop(.42, '#A3978A'); l.addColorStop(.72, '#5E554E'); l.addColorStop(1, '#282220');
-      g.fillStyle = l; g.fillRect(-1, -1, 2, 2);
-      g.rotate(turn);
-      for (const [dx, dy, dr, k] of dots) { g.globalAlpha = dr > .05 ? .1 : .2; g.fillStyle = k ? '#1E1714' : '#FFF4DF'; g.beginPath(); g.ellipse(dx, dy, dr * 1.5, dr, dx * 3, 0, 7); g.fill(); }
-      g.globalAlpha = .85; g.strokeStyle = '#342C28'; g.lineWidth = .02; g.lineJoin = g.lineCap = 'round';
-      for (const crack of [[[.16, -.64], [.24, -.4], [.14, -.24], [.26, 0]], [[-.4, .24], [-.28, .4], [-.34, .6]]]) { g.beginPath(); crack.forEach(([cx, cy]) => g.lineTo(cx, cy)); g.stroke(); }
-      g.restore();
-    }
-    function scene() { // in the icon's own square, 0 to 1, but wide enough for any screen
-      const sky = g.createLinearGradient(0, 0, 0, 1); sky.addColorStop(0, '#D67C52'); sky.addColorStop(1, '#A4482A'); g.fillStyle = sky; g.fillRect(-9, -9, 18, 18);
-      g.fillStyle = 'rgba(246,196,140,.55)'; g.beginPath(); g.arc(.69, .31, .17, 0, 7); g.fill();
-      const hill = new Path2D(); line.forEach(([x, y]) => hill.lineTo(x, y)); hill.lineTo(9, 9); hill.lineTo(-9, 9); hill.closePath(); g.fillStyle = '#1E1714'; g.fill(hill);
-      g.save(); g.clip(hill); g.strokeStyle = '#A4482A'; g.lineWidth = .009; g.beginPath(); const u = .028, y = .83;
-      for (let x = -4 * u - 24 * u * Math.ceil(W / S / u / 24); x < 1 + W / S; x += 4 * u) { g.moveTo(x, y + 3 * u); for (const [px, py] of [[0, 0], [3, 0], [3, 2], [1, 2], [1, 1]]) g.lineTo(x + px * u, y + py * u); g.moveTo(x + 3 * u, y + 3 * u); g.lineTo(x + 4 * u, y + 3 * u); }
-      g.moveTo(-9, y + 4 * u); g.lineTo(9, y + 4 * u); g.stroke(); g.restore();
-    }
-    const puffs = []; let ms = 0, held = 0, dust = 0, seen = 0;
-    const puff = (x, y, way) => { for (let i = 0; i < 3; i++) puffs.push({ x: x + Math.random() * .05 * way, y, r: .008 + Math.random() * .02, vx: way * (.05 + Math.random() * .3), up: Math.random() * .07, age: Math.random() * .15 }); };
+  // Sisyphus: the boulder rolls right over this page, and his mountain is behind it. It teeters on the summit, goes back down,
+  // hopping from ledge to ledge, and he catches it. The painting is his page's own first picture (public/sisyphus-opening.html,
+  // copied by tool/arrivals.mjs), so the end is exactly where his page starts, whatever it looks like by then.
+  const pictures = {}, picture = (src) => pictures[src] ??= fetch(src).then((r) => (r.ok ? r.text() : Promise.reject(r.status)));
+  async function boulder({ color, picture: src }) {
+    const own = await picture(src), host = add('div', 'z-index:99;clip-path:inset(0 100% 0 0)'), root = host.attachShadow({ mode: 'open' }), W = innerWidth;
+    root.innerHTML = `<div class="back" style="position:absolute;inset:0;background:${color}"></div><div class="sky" style="position:absolute;inset:0;top:${installed() ? 'env(safe-area-inset-top)' : 0}">${own}</div>`;
+    const sky = root.querySelector('.sky'), ff = root.querySelector('#ff'), H = sky.clientHeight;
+    root.querySelector('style').textContent = root.querySelector('style').textContent.replace(/100d?vh/g, H + 'px').replaceAll(':root', ':host').replaceAll('html,body', '.sky') + '#ff{position:absolute!important}'; // inside the space below the camera hole
+    const man = root.querySelector('.ff-figure'), body = man.querySelector('.ff-fig'), rim = man.querySelector('clipPath circle'), at = ['cx', 'cy', 'r'].map((k) => +rim.getAttribute(k));
+    // The stone gets its own layer. Its marks turn, the light on it stays: the first shapes are the light, the rest the marks.
+    const stone = man.cloneNode(true); stone.querySelector('.ff-fig').remove(); stone.querySelectorAll('[id]').forEach((e) => { e.id += '-2'; });
+    const cut = (s, id) => { const g = s.querySelector('g[clip-path]'), marks = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.setAttribute('clip-path', `url(#${id})`); marks.append(...[...g.children].slice(2)); g.append(marks); return (deg) => marks.setAttribute('transform', `rotate(${deg} ${at[0]} ${at[1]})`); };
+    const turn = cut(stone, 'ff-stone-2'); ff.append(stone); [...man.children].forEach((e) => { if (e !== body && e.tagName !== 'defs') e.remove(); });
+    // The same stone, as tall as the screen and then some.
+    const R = innerHeight * .57, unit = R / at[2], big = stone.cloneNode(true); big.querySelectorAll('[id]').forEach((e) => { e.id = 'big-stone'; }); big.removeAttribute('class');
+    big.setAttribute('viewBox', `${at[0] - at[2] - 1} ${at[1] - at[2] - 1} ${2 * at[2] + 2} ${2 * at[2] + 2}`); const giant = add('div', 'z-index:100;overflow:hidden').attachShadow({ mode: 'open' });
+    const side = (2 * at[2] + 2) * unit; big.style.cssText = `position:absolute;left:${-side / 2}px;top:${innerHeight / 2 - side / 2}px;width:${side}px;height:${side}px;will-change:transform`;
+    const g = big.querySelector('g[clip-path]'); g.setAttribute('clip-path', 'url(#big-stone)'); const bigMarks = g.lastElementChild; giant.append(big);
+    big.querySelectorAll('[stroke-width]').forEach((e) => e.setAttribute('stroke-width', .55)); // thin lines at this size
+
+    // The mountain's edge, from the painting; the stone's centre rides one radius above it, touching with whichever side is highest.
+    const land = root.querySelector('.ff-land'), w = land.clientWidth, box = [man.getBoundingClientRect(), ff.getBoundingClientRect()], k = box[0].width / 100, r = at[2] * k;
+    const restX = box[0].left - box[1].left + at[0] * k, restY = box[0].top - box[1].top + at[1] * k, edge = land.querySelector('polygon').getAttribute('points').trim().split(/\s+/).map((p) => p.split(',').map((v, i) => v / 1000 * (i ? H : w)));
+    const height = (x) => { if (x <= edge[0][0]) return edge[0][1]; for (let i = 1; i < edge.length; i++) if (x <= edge[i][0]) { const [a, b] = [edge[i - 1], edge[i]]; return a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0] || 1); } return H; };
+    const ride = (x) => { let y = Infinity; for (let i = -10; i <= 10; i++) { const d = r * i / 10; y = Math.min(y, height(x + d) - Math.sqrt(r * r - d * d)); } return y; };
+    const top = edge.reduce((a, b) => (b[1] < a[1] ? b : a)), DOWN = 1250, ROLL = 900, START = 760, G = H * 3.4;
+    const chip = (x, y, n) => { for (let i = 0; i < n; i++) { const c = document.createElement('div'), s = r * (.2 + Math.random() * .22), dx = r * (Math.random() * 3 - 1), up = r * (.5 + Math.random() * 1.4); c.style.cssText = `position:absolute;left:${x}px;top:${y}px;width:${s}px;height:${s}px;background:#BDB6A8;clip-path:polygon(50% 0,100% 70%,15% 100%)`; ff.append(c); c.animate([{ transform: 'none' }, { transform: `translate(${dx}px,${-up}px) rotate(160deg)`, easing: 'ease-in' }, { transform: `translate(${dx * 1.6}px,${up * .4}px) rotate(330deg)`, opacity: 0 }], { duration: 420, easing: 'ease-out' }).onfinish = () => c.remove(); } };
+    let ms = 0, y = ride(top[0]), vy = 0, air = 0, left = 0;
+    const speed = 1.7 * (top[0] - restX) / DOWN * 1000; // how fast it is when he catches it
     return frames((dt) => {
-      dt = Math.min(dt, .05);
-      if (ms >= STOP && !loaded && held < 1500) held += dt * 1000; else ms += dt * 1000; // still loading: it waits on the hill
-      g.clearRect(0, 0, W, H);
-      const p = clamp(ms / PASS), x = -big + (W + big * 2.1) * (p * .72 + p * p * .28), z = ease(clamp((ms - STOP) / SHRINK)), side = S + (96 - S) * z;
-      // The page is still there to the right of the big boulder.
-      g.save(); g.beginPath();
-      if (z) { g.fillStyle = color; g.fillRect(0, 0, W, H); const w = W + (96 - W) * z, h = H + (96 - H) * z; g.roundRect((W - w) / 2, (H - h) / 2, w, h, 22 * z); g.clip(); } else if (p < 1) { g.rect(0, 0, x, H); g.clip(); }
-      g.save(); g.translate(W / 2 - side / 2, H / 2 - side / 2); g.scale(side, side); scene();
-      if (ms > BACK) { // back down the hill, past the resting place, and to and fro until it's still
-        const t = (ms - BACK + held) / 1000, far = W / 2 / S + .36, sway = far * Math.exp(-3.5 * t) * (Math.cos(5.6 * t) + .62 * Math.sin(5.6 * t)), bx = REST + sway * (1 - z), by = ground(bx) - .2383;
-        g.fillStyle = 'rgba(10,6,5,.55)'; g.beginPath(); g.ellipse(bx + .01, ground(bx) + .005, .21, .026, 0, 0, 7); g.fill();
-        if (z < 1) for (const f of puffs) { const k = f.age / .6; g.globalAlpha = .34 * (1 - k) ** 2; g.fillStyle = '#E8B48C'; g.beginPath(); g.arc(f.x + f.vx * f.age, f.y - f.up * k, f.r * (.5 + 1.5 * k), 0, 7); g.fill(); g.globalAlpha = 1; }
-        stone(bx, by, .25, sway / .25);
-        dust -= dt; if (dust < 0 && Math.abs(bx - seen) > .012) { dust = .022; puff(bx + .05 * Math.sign(seen - bx), ground(bx) - .004, Math.sign(seen - bx)); } seen = bx;
-      }
-      g.restore();
-      const k = clamp((z - .45) / .45); if (k && pic.complete && pic.naturalWidth) { g.globalAlpha = k; g.drawImage(pic, W / 2 - side / 2, H / 2 - side / 2, side, side); g.globalAlpha = 1; }
-      g.restore();
-      if (p < 1) { const bump = Math.abs(Math.sin(x / big * 4.2)) * H * .012; stone(x, H * .5 - bump, big, (x + big) / big); }
-      for (let i = puffs.length; i--;) if ((puffs[i].age += dt) > .6) puffs.splice(i, 1);
-      return ms >= STOP + SHRINK + 40;
+      ms += Math.min(dt, .05) * 1000;
+      const p = clamp(ms / ROLL), gx = -R * 1.05 + (W + R * 2.1) * (p * .72 + p * p * .28);
+      big.style.transform = `translate(${gx}px,${-Math.abs(Math.sin(gx / R * 4.2)) * H * .012}px)`; bigMarks.setAttribute('transform', `rotate(${gx / R * 57.3} ${at[0]} ${at[1]})`);
+      host.style.clipPath = p < 1 ? `inset(0 ${Math.max(0, W - gx)}px 0 0)` : 'none'; if (p === 1) big.style.display = 'none';
+      const t = Math.max(0, ms - START), s = clamp(t / DOWN), late = Math.max(0, t - DOWN) / 1000;
+      const push = late ? -speed / 9 * .3 * Math.exp(-7 * late) * Math.sin(9 * late) : 0; // he slides back a step, and leans in again
+      const x = s < 1 ? top[0] + (restX - top[0]) * s ** 1.7 : restX + push, floor = s < 1 ? ride(x) : restY, step = Math.min(dt, .05);
+      vy += G * step; const next = y + vy * step; // off a ledge it flies until the mountain is there again
+      if (next >= floor || s === 1 && late > .12) { const hit = vy - (floor - y) / (step || 1); if (air > .07 && left > 0) chip(x, floor + r, 4); if (s < 1 && hit > H * .5 && air > .07) { vy = -hit * .22; } else vy = Math.max(0, (floor - y) / (step || 1)); y = floor; air = 0; } else { y = next; air += step; }
+      if (s === 1 && left !== 2) { left = 2; chip(restX - r * .8, restY + r * .7, 5); } else if (s > 0 && !left) left = 1;
+      stone.style.transform = `translate(${x - restX}px,${y - restY}px)`; body.style.transform = `translateX(${push / k}px)`; turn((x - restX) / r * 57.3);
+      if (late < .6) return false;
+      stone.style.transform = body.style.transform = ''; turn(0); return true;
     });
   }
+
   const WAYS = { goop, print, ticket, boulder };
 
   // Installed as an app, Chrome shows its bar as soon as you leave this address. So there the other app opens inside this window.
@@ -274,21 +269,22 @@ void main() {
     const files = (document.createElement('link').relList.supports('prefetch') && look.load || []).map(([href, plain]) => new Promise((ok) => { const l = document.createElement('link'); l.rel = 'prefetch'; if (plain) l.crossOrigin = 'anonymous'; l.onload = l.onerror = ok; l.href = href; document.head.append(l); }));
     loaded = !files.length;
     const ready = Promise.race([Promise.all(files), new Promise((ok) => setTimeout(ok, 3500))]).then(() => { loaded = true; });
-    try { way(look, { x: e.clientX || b.left + b.width / 2, y: e.clientY || b.top + b.height / 2 }, a).then(() => ready).then(() => busy && go()); } catch { reset(); location.assign(a.href); }
+    try { way(look, { x: e.clientX || b.left + b.width / 2, y: e.clientY || b.top + b.height / 2 }, a).then(() => ready).then(() => busy && go()).catch(() => { if (busy) { reset(); location.assign(a.href); } }); } catch { reset(); location.assign(a.href); }
   });
 
   // The app's own colour, asked from the app itself, so a new yellow there is a new goop here the same minute.
   // And what it needs to start (Flutter's own list): it loads while the goop falls. Chrome only: others don't load ahead.
   const fresh = {};
   document.querySelectorAll('.go[data-way]').forEach((a) => {
-    const { live, wood, icon, flutter } = JSON.parse(a.dataset.way);
+    const { live, wood, picture: src, flutter } = JSON.parse(a.dataset.way);
     const soon = () => {
       if (live) fetch(live).then((r) => r.json()).then((m) => { if (/^#[0-9a-f]{6}$/i.test(m.background_color)) fresh[a.href] = { ...fresh[a.href], color: m.background_color }; }).catch(() => {});
       if (flutter && navigator.userAgentData) fetch(new URL('flutter_bootstrap.js', a.href)).then((r) => r.text()).then((t) => {
         const engine = t.match(/"engineRevision":"(\w+)"/), main = t.match(/"mainWasmPath":"([\w.-]+)","jsSupportRuntimePath":"([\w.-]+)"/);
         if (engine && main) fresh[a.href] = { ...fresh[a.href], load: [[new URL(main[1], a.href)], [new URL(main[2], a.href)], [`https://www.gstatic.com/flutter-canvaskit/${engine[1]}/skwasm.wasm`, true]] };
       }).catch(() => {});
-      if (wood || icon) new Image().src = wood || icon;
+      if (wood) new Image().src = wood;
+      if (src) picture(src).catch(() => { delete pictures[src]; });
     };
     if ('IntersectionObserver' in window) new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { o.disconnect(); soon(); } }).observe(a); else soon();
   });

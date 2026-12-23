@@ -11,13 +11,15 @@ const get = u => execFileSync('curl', ['-sfL', '-m', '20', u], {maxBuffer: 2e7})
 const find = (text, re, what) => text.match(re)?.[1] ?? (() => { throw new Error(`can't find ${what}`); })();
 // May this app open inside our window (when dingodigital.app is installed)? Its site says so in this header.
 const inside = u => /frame-ancestors[^;]*https:\/\/dingodigital\.app(?![\w.-])/i.test(execFileSync('curl', ['-sfIL', '-m', '20', u]).toString());
+// May this page read the app's list of files, to load them ahead? (Access-Control-Allow-Origin)
+const opens = u => /access-control-allow-origin: *(\*|https:\/\/dingodigital\.app)/i.test(execFileSync('curl', ['-sfIL', '-m', '20', '-H', 'Origin: https://dingodigital.app', u + 'flutter_bootstrap.js']).toString());
 const APPS = {
   duel() {
     const url = 'https://duel.dingodigital.app/', page = get(url);
     // The ghost's opening is drawn in Dart: its source is public.
     const src = ['launch_curtain', 'launch_sim'].map(f => get(`https://raw.githubusercontent.com/Delectible/Duel/main/lib/core/startup/${f}.dart`)).join('');
     const css = find(page, /<style>([\s\S]*?)<\/style>/, 'the page style');
-    return [{way: 'goop', url, color: find(css, /html, body \{[^}]*background: (#\w{6})/, 'the yellow'), live: url + 'manifest.json', flutter: true, inside: inside(url)}, css + find(page, /(<div id="loading"[\s\S]*?<\/div>\s*<\/div>)/, 'the loading part') + src];
+    return [{way: 'goop', url, color: find(css, /html, body \{[^}]*background: (#\w{6})/, 'the yellow'), live: url + 'manifest.json', flutter: opens(url), inside: inside(url)}, css + find(page, /(<div id="loading"[\s\S]*?<\/div>\s*<\/div>)/, 'the loading part') + src];
   },
   darkroom() {
     const url = 'https://darkroomcamera.app/', css = get(url + 'style.css'), page = get(url);
@@ -32,9 +34,12 @@ const APPS = {
     return [{way: 'ticket', url, color: find(page, /name="theme-color" content="(#\w{6})"/, 'the dark'), gold: find(logo, /fill='(#\w{6})'/, 'the gold'), shape: find(logo, / d='([^']+)'/, 'the shape'), inside: inside(url)}, logo + wait];
   },
   sisyphus() {
-    const url = 'https://sisyphus.dingodigital.app/', page = get(url), css = find(page, /<style>([\s\S]*?)<\/style>/, 'the page style'), icon = url + 'icons/Icon-192.png';
-    return [{way: 'boulder', url, color: find(css, /html, body \{[^}]*background: (#\w{6})/, 'the paper'), night: find(css, /prefers-color-scheme: dark\)[^#]*(#\w{6})/, 'the night'), icon, flutter: true, inside: inside(url)},
-      css + find(page, /(<div id="load">[\s\S]*?<\/div>)/, 'the loading part') + execFileSync('curl', ['-sfL', '-m', '20', icon]).toString('base64')];
+    const url = 'https://sisyphus.dingodigital.app/', page = get(url), own = find(page, /<!-- FIRST-FRAME -->\s*([\s\S]*?)\s*<!-- \/FIRST-FRAME -->/, 'the first picture');
+    // His page's first picture, drawn without a script: our way in ends on this very copy.
+    if (/<script|<iframe|\son\w+=|javascript:|https?:/i.test(own) || !['id="ff"', 'ff-land', 'ff-figure', 'clipPath'].every(k => own.includes(k))) throw new Error('the first picture is built differently now: look at `boulder` in public/go.js');
+    fs.writeFileSync(path.join(import.meta.dirname, '../public/sisyphus-opening.html'), own + '\n');
+    const [day, night] = [...own.matchAll(/html,body\{background:linear-gradient\((#\w{6})/g)].map(m => m[1]);
+    return [{way: 'boulder', url, color: day, night, picture: '/sisyphus-opening.html', flutter: opens(url), inside: inside(url)}, own];
   },
 };
 const out = {...old}; let news = 0;

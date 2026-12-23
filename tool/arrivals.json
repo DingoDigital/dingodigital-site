@@ -37,12 +37,12 @@
   "look": {
    "way": "boulder",
    "url": "https://sisyphus.dingodigital.app/",
-   "color": "#F3EEE4",
-   "night": "#121318",
-   "icon": "https://sisyphus.dingodigital.app/icons/Icon-192.png",
-   "flutter": true,
-   "inside": false
+   "color": "#B65634",
+   "night": "#130E0E",
+   "picture": "/sisyphus-opening.html",
+   "flutter": false,
+   "inside": true
   },
-  "opening": "a6534efb1773"
+  "opening": "e23a12b0cbc2"
  }
 }
