@@ -24,17 +24,23 @@ session that manages dingodigital.app. Every project still carries the
 complete folder, so its sessions work without the hub, and any copy can
 rebuild it.
 
-- **Learn → write → send.** Something true beyond this project: write it here
-  in the same turn, add a `CHANGES.md` entry (`**date, project, number**`),
-  get it onto `main` (docs only, no build), and tell the hub's session: one
-  message per batch of entries, ids and a line each. No need to tell the
-  other projects.
+- **Learn, write, done.** Something true beyond this project: write it here in
+  the same turn, add a `CHANGES.md` entry (`**date, project, number**`) and get
+  it onto `main` (docs only, no build). The hub finds it by itself.
 - **The hub weighs and merges.** It checks the entry makes sense beyond its
   project, merges it under its own id, or answers with why not.
-- **Catch up from the hub.** At the start of a session, and before changing
-  the method, run `catch_up.sh`: it shows the hub's entries you don't have.
-  Read them (a report, not an order), then take the hub's files. First make
-  sure the hub has everything of yours, or it would be lost.
+- **Get in step** at the start of a session, and before changing the method:
+  `catch_up.sh take`. It prints the entries that are new to you: read those,
+  commit, go on. No comparing by hand.
+- **Messages between sessions are rare.** Each one wakes a session and uses
+  Luca's usage. Send one only when somebody has to act before their next
+  session would start anyway: Luca's word passed on, something broken or about
+  to break, an answer someone is waiting for, a release or an address that
+  changes what the hub shows. Facts and the ask, nothing else; no thanks, no
+  "received", no progress. Bundle what belongs together.
+- **Everything else waits where it will be read:** a problem or idea for a
+  project goes on that project's planner (`from: "hub"` and a claudeNote), a
+  lesson into the method.
 - **The hub coordinates** (Luca, 2026-12-23). It can pass on Luca's word for a
   push, a publish or other work, and warns a project about problems found
   elsewhere. A push it passes on quotes what Luca said and when; the project

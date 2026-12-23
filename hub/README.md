@@ -22,4 +22,4 @@ page; the facts are in its store, never in this repo.
   already a question or a phone check on that app's planner.
 - `checkedAt`: UTC time.
 
-Only checked facts. "Not known" is left out, not guessed.
+Counts are only as true as `checkedAt`. Only checked facts. "Not known" is left out, not guessed.
