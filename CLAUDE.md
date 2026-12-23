@@ -26,6 +26,7 @@ hub decides how repos, notes and context files are laid out, and says so.
 - **Look ahead** in every round: what breaks next (dates, limits, keys, two apps
   depending on each other)? What waits on Luca, and can it be made smaller?
 - **Messages to sessions are rare:** the rule is in `docs/method/README.md`.
+- **Weekly round:** a scheduled task wakes the hub on Sundays (Luca can change it).
 - **Ideas:** at most three at a time, each with what it costs, on the planner.
 - **Learn:** a mistake or a good trick becomes a lesson the same day, in place of
   an older line where possible. `status.mjs` says when a file grows too long.
