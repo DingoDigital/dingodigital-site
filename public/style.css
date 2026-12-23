@@ -70,6 +70,8 @@ h2 { font-size: 2.6rem; line-height: .9; }
 @media (max-width: 999px) { .king { --fall: .5; } }
 .king { display: inline-block; transform-origin: 8% 82%; }
 
+.note { max-width: calc(1240px + var(--pad) * 2); margin: auto; padding: 18px var(--pad) 0; font-size: .95rem; }
+
 /* Wide: one line for each app. */
 @media (min-width: 1000px) {
   .apps { padding-top: 12px; }

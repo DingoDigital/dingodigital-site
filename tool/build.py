@@ -128,6 +128,11 @@ APPS = [
    [('Open Tonight', 'https://tonight.dingodigital.app/')]),
   ('chess', 'Pawn Takes King', 'A chess trainer. See two or three good paths on every move, then practise on your own games.',
    [('Start training', 'https://chess.dingodigital.app/')]),
+  # Not in a store yet: server/index.js finds the newest build on GitHub.
+  ('sisyphus', 'Sisyphus', 'A focus timer. Push the boulder up the mountain while you work, then rest in the valley.',
+   [('Get it for Android', '/api/get/sisyphus'), ('iPhone file', '/api/get/sisyphus?ios')]),
+  ('roadie', 'Roadie', 'A music player for car screens, with big buttons. It plays the music files you already have.',
+   [('Get it for Android', '/api/get/roadie')]),
 ]
 more = lambda ls: '<span>' + ''.join(f'<a href="{u}">{l}</a>' for l, u in ls) + '</span>' if ls else ''
 KING = 'Pawn Takes <span class="king">King</span>'
@@ -138,7 +143,7 @@ apps = ''.join(f'''
         <p>{t}</p>
         <div class="links"><a class="go" href="{ls[0][1]}">{ls[0][0]}</a>{more(ls[1:])}</div>
       </li>''' for i, n, t, ls in APPS)
-ABOUT = 'Apps for taking photos, playing cards, picking a movie and getting better at chess.'
+ABOUT = 'Apps for photos, card nights, movie nights, chess, focus and the road.'
 page = (ROOT / 'tool/page.html').read_text()
 for k, v in {'DINGO': DINGO, 'FAR': FAR, 'NEAR': NEAR, 'FLOOR': FLOOR, 'MOON': MOON, 'STARS': STARS, 'GAZE': GAZE, 'APPS': apps, 'ABOUT': ABOUT}.items(): page = page.replace('{{' + k + '}}', v)
 assert '{{' not in page
