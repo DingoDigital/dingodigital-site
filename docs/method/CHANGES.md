@@ -2,6 +2,8 @@
 
 Newest first. The bold part is the entry's id: keep it exactly when copying.
 
+- **2026-12-23, Dingo Digital, 3** Planner: `versions` starts with the newest
+  build that's out, not the one being built (asked by Sisyphus).
 - **2026-12-23, Dingo Digital, 2** The hub coordinates: it can pass on Luca's
   word for a push or other work, quoting it (README). Lesson from Darkroom:
   pin Flutter in CI; 3.50 breaks builds that aren't ready for it (LESSONS).
