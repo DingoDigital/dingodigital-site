@@ -1,5 +1,5 @@
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
-const pub = path.join(__dirname, '../public'), T = { html: 'text/html', css: 'text/css', js: 'text/javascript', png: 'image/png', woff2: 'font/woff2' };
+const pub = path.join(__dirname, '../public'), T = { html: 'text/html', css: 'text/css', js: 'text/javascript', png: 'image/png', woff2: 'font/woff2', webmanifest: 'application/manifest+json' };
 const s = http.createServer((q, r) => { let f = path.join(pub, q.url === '/' ? 'index.html' : q.url.split('?')[0]); fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': T[f.split('.').pop()] || 'text/plain' }); r.end(d); }); }).listen(0, async () => {
   const u = `http://localhost:${s.address().port}/`, b = await chromium.launch(); const bad = [];
   await Promise.all(['light', 'dark'].flatMap((mode) => [['phone', 390, 844], ['small', 320, 568], ['land', 844, 390], ['desk', 1440, 900], ['wide', 2200, 1200]].map(async ([name, w, h]) => { const n = mode === 'dark' ? name + '-night' : name;

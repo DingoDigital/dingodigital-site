@@ -1,6 +1,6 @@
 """Draws the dingo, the horizon, the icons and the page. python3 tool/build.py"""
-import pathlib, base64, re, sys
-from PIL import Image, ImageDraw
+import json, pathlib
+from PIL import Image, ImageColor
 ROOT = pathlib.Path(__file__).parent.parent; PUB = ROOT / 'public'
 C = {'g': '#E08A32', 'd': '#B9621F', 'w': '#FFF4DF', 'k': '#2A1838', 'p': '#8F3F35', 'n': '#2A1839'}  # n: the nose while howling, lighter at night (style.css)
 # Half a face, mirrored. Eyes go on top, so they can look around.
@@ -149,14 +149,31 @@ for k, v in {'DINGO': DINGO, 'FAR': FAR, 'NEAR': NEAR, 'FLOOR': FLOOR, 'MOON': M
 assert '{{' not in page
 (PUB / 'index.html').write_text(page)
 
-# Icons and the share picture, from the same dingo.
-def face(img, cell, ox, oy, rows=FACE):
-    d = ImageDraw.Draw(img)
-    for y, r in enumerate(rows):
-        for x, c in enumerate(r):
-            if (x in (4, 5, 18, 19)) and y in (9, 10): c = 'k'
-            if c != '.': d.rectangle([ox + x*cell, oy + y*cell, ox + (x+1)*cell - 1, oy + (y+1)*cell - 1], fill=C[c])
-SKY = '#A9C6EE'
-for size, name in ((512, 'icon-512'), (180, 'icon-180'), (48, 'favicon')):
-    im = Image.new('RGB', (28*20, 28*20), SKY); face(im, 20, 40, 90, FACE)
-    im.resize((size, size), Image.NEAREST if size > 200 else Image.LANCZOS).save(PUB / f'img/{name}.png', optimize=True)
+# The icons: the dingo looking over the dune, on one grid of squares counted from the middle.
+# `cell` is the size of a square: smaller leaves more room, for phones that cut the icon round.
+# Colours as in style.css. `cut`: how many squares each row loses at the corners, for icons nobody cuts.
+SKY = [(-4, '#A9C6EE'), (1, '#C6CBE8'), (5, '#DDCAD9'), (99, '#F3C9C4')]
+def icon(name, size, cell, cut=()):
+    im = Image.new('RGBA' if cut else 'RGB', (size, size)); px = im.load()
+    def colour(x, y):
+        if y >= 9 + (-6 <= x < 9): return '#B5402A'  # the near dune, one step lower under the chin
+        if 0 <= x + 12 < W and 0 <= y + 9 < H:
+            c = FACE[y + 9][x + 12]
+            if y in (0, 1) and x in (-8, -7, 6, 7): c = 'k'
+            if c != '.': return C[c]
+        if y >= 7 + (x > -12) + (x > 11): return '#A24A55'  # the far one
+        return next(c for top, c in SKY if y < top)
+    def gone(x, y):
+        a, b = min(x + 14, 13 - x), min(y + 14, 13 - y)
+        return a < 0 or b < 0 or (b < len(cut) and a < cut[b])
+    for j in range(size):
+        for i in range(size):
+            x, y = (i - size // 2) // cell, (j - size // 2) // cell
+            if not (cut and gone(x, y)): px[i, j] = ImageColor.getrgb(colour(x, y))
+    im.save(PUB / f'img/{name}.png', optimize=True)
+STEPS = (4, 2, 1, 1)
+for a in (('icon-512', 512, 18, STEPS), ('icon-192', 192, 6, STEPS), ('icon-round-512', 512, 16), ('icon-round-192', 192, 6), ('icon-180', 180, 6), ('favicon', 48, 2)): icon(*a)
+(PUB / 'site.webmanifest').write_text(json.dumps({
+  'name': 'Dingo Digital', 'short_name': 'Dingo Digital', 'description': ABOUT, 'id': '/', 'start_url': '/', 'scope': '/', 'display': 'standalone',
+  'background_color': '#A9C6EE', 'theme_color': '#A9C6EE',
+  'icons': [{'src': f'/img/icon{r}-{n}.png', 'sizes': f'{n}x{n}', 'type': 'image/png', 'purpose': p} for r, p in (('', 'any'), ('-round', 'maskable')) for n in (192, 512)]}, indent=1) + '\n')
