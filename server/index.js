@@ -13,8 +13,11 @@ export async function api(request, env, ctx, get = fetch) {
     // "latest" sends on to .../tag/build-<n>, and the files are named after that number.
     const quick = { redirect: 'manual', signal: AbortSignal.timeout(4000) };
     const n = (await get(page, quick)).headers.get('location')?.match(/\/tag\/build-(\d+)$/)?.[1];
-    const file = `https://github.com/${repo}/releases/download/build-${n}/${name}-${n}.${kind}`;
-    if (n && (await get(file, { ...quick, method: 'HEAD' })).status === 302) to = file;
+    // A build can lack one of the two (no Mac was free): then the newest one before it that has it.
+    for (let i = Number(n); n && i > 0 && i > n - 6; i--) {
+      const file = `https://github.com/${repo}/releases/download/build-${i}/${name}-${i}.${kind}`;
+      if ((await get(file, { ...quick, method: 'HEAD' })).status === 302) { to = file; break; }
+    }
   } catch { /* the release page then */ }
   return new Response(null, { status: 302, headers: { Location: to, 'Cache-Control': 'public, max-age=300', 'X-Robots-Tag': 'noindex' } });
 }

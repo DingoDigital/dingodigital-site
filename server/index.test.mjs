@@ -13,6 +13,10 @@ test('the release page when something is off', async () => {
   for (const g of [hub(tag, 404), hub('https://github.com/login'), async () => { throw new Error('down'); }])
     assert.equal((await ask('/api/get/roadie', g)).headers.get('location'), 'https://github.com/Delectible/Music-Box/releases/latest');
 });
+test('a build without the iPhone file: the one before it', async () => {
+  const get = async (u) => u.endsWith('/latest') ? hub('https://github.com/Delectible/Sisyphus/releases/tag/build-6')(u) : new Response(null, { status: u.endsWith('Sisyphus-5.ipa') ? 302 : 404 });
+  assert.match((await ask('/api/get/sisyphus?ios', get)).headers.get('location'), /build-5\/Sisyphus-5\.ipa$/);
+});
 test('nothing else', async () => {
   for (const p of ['/api/get/duel', '/api/get/constructor', '/api/get/roadie?ios', '/api/']) assert.equal((await ask(p, hub(tag))).status, 404);
   assert.equal((await ask('/api/get/roadie', hub(tag), 'POST')).status, 405);
