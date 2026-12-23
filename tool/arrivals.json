@@ -4,7 +4,8 @@
    "way": "goop",
    "url": "https://duel.dingodigital.app/",
    "color": "#FFC745",
-   "live": "https://duel.dingodigital.app/manifest.json"
+   "live": "https://duel.dingodigital.app/manifest.json",
+   "inside": false
   },
   "opening": "67e88deae333"
  },
@@ -15,7 +16,8 @@
    "color": "#24160e",
    "shade": "linear-gradient(#0000,#140b06cc 70%)",
    "dim": "linear-gradient(#0a050333,#0a0503e6 65%)",
-   "wood": "https://darkroomcamera.app/img/wood.jpg"
+   "wood": "https://darkroomcamera.app/img/wood.jpg",
+   "inside": false
   },
   "opening": "11d9864f1457"
  }

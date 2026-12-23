@@ -20,6 +20,11 @@ The front page of Dingo Digital: a pixel dingo, and the apps.
   by the page. A new way: a drawing in `WAYS`, and its app in `arrivals.mjs`.
 - Chrome drops a half-finished download when the page changes, so the way in waits
   for what the app needs. That only helps apps on `*.dingodigital.app` (shared cache).
+- Installed as an app, leaving this address brings Chrome's bar back (Android has no
+  way to say two sites belong together; `scope_extensions` is desktop only). So
+  there `go.js` opens the app inside this window, and Back closes it. Only for an
+  app whose own site allows it: `frame-ancestors` in its headers names
+  `https://dingodigital.app` (read by `arrivals.mjs`, then build and deploy).
 - Sisyphus and Roadie aren't in a store: their buttons go through
   `server/index.js`, which finds the newest build on GitHub (test:
   `node --test server/index.test.mjs`). Once one is in a store, link that.

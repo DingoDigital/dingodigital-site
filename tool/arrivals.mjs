@@ -9,20 +9,22 @@ import path from 'node:path';
 const file = path.join(import.meta.dirname, 'arrivals.json'), old = JSON.parse(fs.readFileSync(file, 'utf8')), seen = process.argv.includes('--seen');
 const get = u => execFileSync('curl', ['-sfL', '-m', '20', u], {maxBuffer: 2e7}).toString();
 const find = (text, re, what) => text.match(re)?.[1] ?? (() => { throw new Error(`can't find ${what}`); })();
+// May this app open inside our window (when dingodigital.app is installed)? Its site says so in this header.
+const inside = u => /frame-ancestors[^;]*https:\/\/dingodigital\.app(?![\w.-])/i.test(execFileSync('curl', ['-sfIL', '-m', '20', u]).toString());
 const APPS = {
   duel() {
     const url = 'https://duel.dingodigital.app/', page = get(url);
     // The ghost's opening is drawn in Dart: its source is public.
     const src = ['launch_curtain', 'launch_sim'].map(f => get(`https://raw.githubusercontent.com/Delectible/Duel/main/lib/core/startup/${f}.dart`)).join('');
     const css = find(page, /<style>([\s\S]*?)<\/style>/, 'the page style');
-    return [{way: 'goop', url, color: find(css, /html, body \{[^}]*background: (#\w{6})/, 'the yellow'), live: url + 'manifest.json'}, css + find(page, /(<div id="loading"[\s\S]*?<\/div>\s*<\/div>)/, 'the loading part') + src];
+    return [{way: 'goop', url, color: find(css, /html, body \{[^}]*background: (#\w{6})/, 'the yellow'), live: url + 'manifest.json', inside: inside(url)}, css + find(page, /(<div id="loading"[\s\S]*?<\/div>\s*<\/div>)/, 'the loading part') + src];
   },
   darkroom() {
     const url = 'https://darkroomcamera.app/', css = get(url + 'style.css'), page = get(url);
     const table = find(css, /(body::after\{[^}]*\})/, 'the table'), shade = find(css, /body::before\{[^}]*background:(linear-gradient\([^;]*\));/, 'the shade');
     const dim = css.match(/prefers-color-scheme:dark\)\{\s*body::before\{background:(linear-gradient\([^;}]*\))\}/)?.[1] ?? shade;
     const parts = [table, shade, ...css.match(/\.hero-print[^{]*\{[^}]*\}|@keyframes develop\{(?:[^{}]*\{[^}]*\})*\}|\.pre [^{]*\{[^}]*\}/g) ?? []];
-    return [{way: 'print', url, color: find(table, /background:(#\w{6})/, 'the dark'), shade, dim, wood: new URL(find(table, /url\(([^)]+)\)/, 'the wood').replace(/^data:.*/, '/img/wood.jpg'), url).href}, parts.join('') + get('https://raw.githubusercontent.com/Delectible/Darkroom/main/lib/features/studio/studio_snapshot.dart') + find(page, /(<figure class="hero-print"[\s\S]*?<\/figure>)/, 'the print')];
+    return [{way: 'print', url, color: find(table, /background:(#\w{6})/, 'the dark'), shade, dim, wood: new URL(find(table, /url\(([^)]+)\)/, 'the wood').replace(/^data:.*/, '/img/wood.jpg'), url).href, inside: inside(url)}, parts.join('') + get('https://raw.githubusercontent.com/Delectible/Darkroom/main/lib/features/studio/studio_snapshot.dart') + find(page, /(<figure class="hero-print"[\s\S]*?<\/figure>)/, 'the print')];
   },
 };
 const out = {...old}; let news = 0;
