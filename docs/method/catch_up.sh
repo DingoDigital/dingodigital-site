@@ -8,6 +8,11 @@
 #          the hub lacks, or changes that aren't committed.
 here=$(cd "$(dirname "$0")" && pwd); tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 mine=$(git -C "$here" remote get-url origin 2>/dev/null | sed 's/\.git$//;s#.*/##' | tr A-Z a-z)
+link() { # /spar works as a command in this project
+  local top; top=$(git -C "$here" rev-parse --show-toplevel) || return 0
+  [ -f "$here/spar/SKILL.md" ] && [ ! -e "$top/.claude/skills/spar" ] || return 0
+  mkdir -p "$top/.claude/skills" && ln -sfn ../../docs/method/spar "$top/.claude/skills/spar" && git -C "$top" add .claude/skills/spar
+}
 take() {
   [ "$mine" = dingodigital-site ] && { echo "This is the hub: merge by hand."; return 1; }
   [ -z "$(git -C "$here" status --porcelain -- .)" ] || { echo "Commit docs/method first."; return 1; }
@@ -20,10 +25,11 @@ take() {
   [ -z "$lack" ] || { printf 'The hub lacks these. Send them first:\n%s' "$lack"; return 1; }
   awk 'NR==FNR{if(/^- \*\*/)had[$0]=1;next} /^- /{on=!($0 in had)} on' "$here/CHANGES.md" "$p/CHANGES.md"
   cp -R "$p" "$tmp/new" && find "$here" -mindepth 1 -delete && cp -R "$tmp/new/." "$here/"
-  git -C "$here" add -A -- . && git -C "$here" diff --cached --stat -- . | tail -1
+  link; git -C "$here" add -A -- . && git -C "$here" diff --cached --stat -- . | tail -1
   echo "In step with the hub. Commit it (docs only, no build)."
 }
 [ "$1" = take ] && { take; exit; }
+link
 grep -v '^#' "$here/PEERS" | while read -r name url branch; do
   [ -n "$name" ] || continue
   want=${1:-Hub}; [ "$mine" = dingodigital-site ] && want=${1:-all}
