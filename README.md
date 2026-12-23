@@ -4,9 +4,12 @@ The front page of Dingo Digital: a pixel dingo, and the apps.
 
 - Change the words, apps or links in `tool/build.py`, the page around them in
   `tool/page.html`, the look in `public/style.css`.
+- Tapping the dingo makes him howl: day turns to night or back, and that is
+  remembered (`public/dingo.js`). The first visit follows the device. Letters,
+  dunes and dingo share one pixel size, `--px` in the style sheet.
 - `python3 tool/build.py` draws the dingo, the icons and `public/index.html`
   (needs Pillow). Don't edit `public/index.html` by hand.
-- `node tool/shots.cjs` takes pictures on five screen sizes into `shots/`,
+- `node tool/shots.cjs` takes pictures on five screen sizes, day and night, into `shots/`,
   and redraws the share picture (needs Playwright).
 - `node tool/deploy.mjs` puts `public/` live as the Cloudflare Worker
   `dingodigital-site`. `www` goes to the main address. No secrets in here: the
