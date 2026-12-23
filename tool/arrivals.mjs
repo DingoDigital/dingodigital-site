@@ -15,7 +15,7 @@ const APPS = {
     // The ghost's opening is drawn in Dart: its source is public.
     const src = ['launch_curtain', 'launch_sim'].map(f => get(`https://raw.githubusercontent.com/Delectible/Duel/main/lib/core/startup/${f}.dart`)).join('');
     const css = find(page, /<style>([\s\S]*?)<\/style>/, 'the page style');
-    return [{way: 'goop', url, color: find(css, /html, body \{[^}]*background: (#\w{6})/, 'the yellow'), ink: find(css, /color: (#\w{6})/, 'the ink'), live: url + 'manifest.json'}, css + find(page, /(<div id="loading"[\s\S]*?<\/div>\s*<\/div>)/, 'the loading part') + src];
+    return [{way: 'goop', url, color: find(css, /html, body \{[^}]*background: (#\w{6})/, 'the yellow'), live: url + 'manifest.json'}, css + find(page, /(<div id="loading"[\s\S]*?<\/div>\s*<\/div>)/, 'the loading part') + src];
   },
   darkroom() {
     const url = 'https://darkroomcamera.app/', css = get(url + 'style.css'), page = get(url);

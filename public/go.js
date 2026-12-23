@@ -7,56 +7,97 @@
   const add = (tag, css, to = html) => { const e = document.createElement(tag); e.style.cssText = 'position:fixed;inset:0;pointer-events:none;' + css; e.setAttribute('aria-hidden', 'true'); to.append(e); made.push(e); return e; };
   let made = [], undo = null, busy = false, loaded = true, giveUp;
 
-  // Duel: yellow goop rains down with Duel's thick outline, drips and pools until only its yellow is left.
-  function goop({ color, ink }, at) {
-    const c = add('canvas', 'z-index:99;width:100%;height:100%'), W = innerWidth, H = innerHeight, k = Math.min(devicePixelRatio || 1, 2), g = c.getContext('2d');
+  // Duel: yellow goop, simulated. Blobs swell at the top, stretch on a thinning neck, pinch off and spring back;
+  // they splash into a pool that ripples and rises. The picture is one shape in two flat tones: what touches melts together.
+  const GOO = `#version 300 es
+precision highp float; uniform vec2 size; uniform float k, top, grow; uniform vec3 tone, shade; uniform int n; uniform vec4 a[64]; uniform vec2 b[64]; uniform float pool[49]; out vec4 o;
+float melt(float p, float q, float r) { float h = max(r - abs(p - q), 0.) / r; return min(p, q) - h * h * r * .25; }
+float goo(vec2 p) {
+  float d = p.y - top, u = clamp(p.x / size.x, 0., 1.) * 48.; int i = int(min(u, 47.));
+  d = melt(d, mix(pool[i], pool[i + 1], smoothstep(0., 1., u - float(i))) - p.y, 34.);
+  for (int j = 0; j < n; j++) { // each piece: a line from one round end to the other
+    vec4 c = a[j]; float r = max(c.w, b[j].x); if (abs(p.x - c.x) > r + b[j].y + 8.) continue;
+    float t = clamp((p.y - c.y) / max(c.z - c.y, .01), 0., 1.);
+    d = melt(d, length(p - vec2(c.x, mix(c.y, c.z, t))) - mix(c.w, b[j].x, t * t * (3. - 2. * t)), b[j].y);
+  }
+  return d - grow;
+}
+void main() {
+  vec2 p = vec2(gl_FragCoord.x, size.y * k - gl_FragCoord.y) / k; float e = .75 / k, d = goo(p), c = smoothstep(e, -e, d);
+  if (c <= 0.) { o = vec4(0); return; }
+  o = vec4(mix(tone, shade, smoothstep(-e, e, goo(p + vec2(5., 6.)))) * c, c); // the lower right edge is the darker tone
+}`;
+  function goop({ color }, at) {
+    const c = add('canvas', 'z-index:99;width:100%;height:100%'), W = innerWidth, H = innerHeight, k = Math.min(devicePixelRatio || 1, Math.max(1, Math.sqrt(1.8e6 / (W * H))));
     c.width = W * k; c.height = H * k;
-    const seeded = (n) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
-    const n = Math.max(5, Math.min(16, Math.round(W / 74))), step = W / n, line = 4, long = 1250;
-    // Each drip has its own width, start and speed; the one over your finger leads.
-    const drips = Array.from({ length: n }, (_, i) => { const lead = Math.abs((i + .5) * step - at.x) < step / 2; return { x: (i + .5 + (seeded(i) - .5) * .3) * step, w: step * (.4 + seeded(i + 40) * .24), wait: lead ? 0 : .04 + seeded(i + 9) * .2, v: lead ? 1.25 : .8 + seeded(i + 21) * .45 }; });
-    const drops = Array.from({ length: Math.round(n * 3.2) }, (_, i) => ({ x: seeded(i + 60) * W, r: 6 + seeded(i + 80) * 15, wait: seeded(i + 100) * .52, v: .8 + seeded(i + 120) * .6 }));
-    const pool = (t) => H + 30 - (H * .62 + 60) * ease(clamp((t - .34) / .62)); // where the puddle's surface is
-    const sheet = (t) => -40 + (H * .62) * Math.pow(clamp((t - .16) / .8), 2.1);   // and the goop hanging from the top
-    function shapes(t) {
-      const all = [], part = () => { const q = new Path2D(); all.push(q); return q; }; let p = part(); const top = sheet(t), low = pool(t), s = t * long / 1000;
-      p.moveTo(-20, -60); p.lineTo(-20, top);
-      drips.forEach((d) => {
-        const u = Math.max(0, t - d.wait), r = d.w / 2, tip = Math.max(top + r, top + r + H * 1.15 * d.v * Math.pow(u, 1.75)), f = Math.min((step - d.w) / 2, 18), a = d.x - r, b = d.x + r;
-        const fat = r * (1.12 + .1 * Math.sin(s * 9 + d.x));
-        p.lineTo(a - f, top); p.quadraticCurveTo(a, top, a, Math.min(top + f, tip - r));
-        p.bezierCurveTo(a, tip - r * 2, d.x - fat, tip - r * 1.6, d.x - fat, tip - r * .4);
-        p.bezierCurveTo(d.x - fat, tip + r * .75, d.x + fat, tip + r * .75, d.x + fat, tip - r * .4);
-        p.bezierCurveTo(d.x + fat, tip - r * 1.6, b, tip - r * 2, b, Math.min(top + f, tip - r));
-        p.quadraticCurveTo(b, top, b + f, top);
-      });
-      p.lineTo(W + 20, top); p.lineTo(W + 20, -60); p.closePath();
-      const shine = [];
-      for (const d of drops) {
-        const u = t - d.wait; if (u < 0) continue;
-        const y = -30 + H * d.v * (.55 * u + 2.7 * u * u), r = d.r;
-        if (y - r < low) { // still falling: a drop with a tail
-          p = part(); p.moveTo(d.x, y - r * 2.5); p.bezierCurveTo(d.x + r * .3, y - r * 1.3, d.x + r, y - r * .8, d.x + r, y); p.arc(d.x, y, r, 0, Math.PI); p.bezierCurveTo(d.x - r, y - r * .8, d.x - r * .3, y - r * 1.3, d.x, y - r * 2.5); p.closePath();
-          shine.push([d.x - r * .36, y - r * .1, r * .24]);
+    const g = c.getContext('webgl2', { antialias: false }), pr = g.createProgram(); // no WebGL: it throws, and the link just opens
+    for (const [kind, src] of [[g.VERTEX_SHADER, '#version 300 es\nvoid main() { gl_Position = vec4(vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4. - 1., 0, 1); }'], [g.FRAGMENT_SHADER, GOO]]) { const s = g.createShader(kind); g.shaderSource(s, src); g.compileShader(s); g.attachShader(pr, s); }
+    g.linkProgram(pr); if (!g.getProgramParameter(pr, g.LINK_STATUS)) throw Error(g.getProgramInfoLog(pr));
+    g.useProgram(pr); g.viewport(0, 0, c.width, c.height);
+    const at_ = (name) => g.getUniformLocation(pr, name), U = Object.fromEntries(['top', 'grow', 'n', 'a', 'b', 'pool'].map((x) => [x, at_(x)]));
+    const rgb = [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16) / 255);
+    g.uniform2f(at_('size'), W, H); g.uniform1f(at_('k'), k); g.uniform3fv(at_('tone'), rgb); g.uniform3fv(at_('shade'), [rgb[0] * .95, rgb[1] * .8, rgb[2] * .45]);
+
+    let seed = 7; const rnd = (lo, hi) => { seed = (seed * 16807) % 2147483647; return lo + (hi - lo) * seed / 2147483647; };
+    const u = H / 844, G = 2500 * u, big = Math.min(1.35, Math.max(.8, Math.sqrt(W / 390))), many = Math.max(4, Math.min(14, Math.round(W / 88 / big)));
+    // A drip: `L` how far it hangs, `b` its blob, `w` its root. The one over your finger goes first.
+    const drips = Array.from({ length: many }, (_, i) => { const x = (i + .5 + rnd(-.24, .24)) * W / many, lead = Math.abs(x - at.x) < W / many / 2, w = (lead ? 22 : rnd(13, 20)) * big; return { x, w, b: w * .8, L: 0, v: lead ? 160 * u : 60 * u, wait: lead ? 0 : rnd(0, .4), snap: (lead ? 330 : rnd(120, 420)) * u, down: false }; });
+    const drops = [], N = 49, wave = new Float32Array(N), speed = new Float32Array(N), pool = new Float32Array(N), A = new Float32Array(256), B = new Float32Array(128);
+    let t = 0, sheet = -8, level = -14, rain = 0, flood = 0, from = null, left = 0, late = 0, fine = 1;
+    const hit = (x, push) => { const m = x / W * (N - 1); for (let i = 0; i < N; i++) speed[i] += push * Math.exp(-(((i - m) * W / N / (22 * big)) ** 2)); };
+    const surface = (x) => H - level - wave[Math.max(0, Math.min(N - 1, Math.round(x / W * (N - 1))))];
+
+    function step(dt) {
+      t += dt;
+      // It pours until the app is loaded (1.7 s at most), then everything comes down.
+      if (!from && t > .95 && (loaded || t > 1.7)) from = [sheet, level];
+      if (from) { flood = Math.min(1, flood + dt / .7); sheet = from[0] + H * .62 * flood ** 2.4; level = from[1] + H * .52 * flood ** 1.8; }
+      else {
+        sheet += (34 * big - sheet) * 2.2 * dt; if (level > -14) level += 26 * u * dt;
+        rain -= dt; if (rain < 0 && drops.length < 20) { rain = rnd(.09, .24) * 390 / Math.max(W, 390) * 1.3; drops.push({ x: rnd(.03, .97) * W, y: -40, vx: 0, v: rnd(250, 600) * u, r: rnd(9, 16) * big, tail: 20 }); }
+      }
+      for (const d of drips) {
+        if (t < d.wait) continue;
+        d.b = Math.min(d.w * 1.4, d.b + d.w * 1.7 * dt);
+        const full = d.b / d.w / 1.4;
+        d.v += (G * .62 * full ** 3 - d.v * 2.6) * dt; d.L = Math.max(0, d.L + d.v * dt);
+        const tip = sheet + d.L;
+        if (d.down) d.w += (30 + flood * 160) * big * dt;
+        else if (tip > surface(d.x)) { d.down = true; hit(d.x, 420 * u); level = Math.max(level, 0); }
+        else if (d.L > d.snap && !from) { // the neck gives: the blob falls, the rest springs back
+          drops.push({ x: d.x, y: tip, vx: 0, v: d.v, r: d.b * .92, tail: d.b * 2.6 });
+          d.L *= .62; d.v = -520 * u; d.b = d.w * .55; d.snap *= rnd(1.2, 1.7);
         }
       }
-      if (low < H + 24) {
-        p = part(); p.moveTo(-20, H + 60);
-        for (let x = -20; x <= W + 20; x += 10) p.lineTo(x, low + Math.sin(x * .021 + s * 9) * 9 + Math.sin(x * .047 - s * 13) * 5);
-        p.lineTo(W + 20, H + 60); p.closePath();
+      for (let i = drops.length; i--;) {
+        const d = drops[i]; d.v += G * dt; d.y += d.v * dt; d.x += d.vx * dt;
+        d.tail += (Math.max(0, Math.min(d.r * 3.2, d.v / 1500 / u * d.r * 2.6)) - d.tail) * 9 * dt; // longer the faster it falls, round when it hangs
+        if (d.v > 0 && d.y > surface(d.x) + d.r * .4) {
+          drops.splice(i, 1); hit(d.x, d.r * -26 * u); level = Math.max(level, 0) + d.r * d.r * 26 / W * u;
+          if (d.r > 11 * big && !d.vx && !from) for (const s of [-1, 1]) drops.push({ x: d.x + s * d.r, y: surface(d.x) - 4, vx: s * rnd(60, 150), v: rnd(-620, -380) * u, r: d.r * rnd(.34, .48), tail: 0 });
+        }
       }
-      drips.forEach((d) => { const u = Math.max(0, t - d.wait), r = d.w / 2, tip = top + r + H * 1.15 * d.v * Math.pow(u, 1.75); if (tip < low + 20) shine.push([d.x - r * .5, tip - r * .5, r * .2]); });
-      return [all, shine];
+      for (let i = 0; i < N; i++) speed[i] += ((wave[Math.max(0, i - 1)] + wave[Math.min(N - 1, i + 1)] - 2 * wave[i]) * 900 - wave[i] * 60 - speed[i] * 3.4) * dt;
+      for (let i = 0; i < N; i++) wave[i] += speed[i] * dt;
     }
-    return play(long, (t) => {
-      g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, W, H);
-      if (t >= 1) { g.fillStyle = color; g.fillRect(0, 0, W, H); return; }
-      const [all, shine] = shapes(t);
-      // The outline first, twice as wide, then the yellow over it: shapes that touch melt into one.
-      g.lineJoin = 'round'; g.strokeStyle = ink; g.lineWidth = line * 2; all.forEach((p) => g.stroke(p)); g.fillStyle = color; all.forEach((p) => g.fill(p));
-      g.fillStyle = '#FFF4DF'; g.globalAlpha = .85 * clamp((1 - t) * 6);
-      for (const [x, y, r] of shine) { g.beginPath(); g.ellipse(x, y, r * .8, r * 1.5, .35, 0, 7); g.fill(); }
-      g.globalAlpha = 1;
+    function draw() {
+      let n = 0; const piece = (x, y0, y1, r0, r1, soft) => { if (n < 64) { A.set([x, y0, y1, r0], n * 4); B.set([r1, soft], n++ * 2); } };
+      for (const d of drips) {
+        const tip = sheet + d.L, neck = d.down ? d.w * .62 : d.w * .8 / Math.sqrt(1 + d.L / (130 * u));
+        piece(d.x, sheet - 40, tip, neck * 1.25, neck, 46 * big); // the root flares into the sheet
+        if (!d.down) piece(d.x, tip - d.b * 1.7, tip, neck, d.b, 14);
+      }
+      for (const d of drops) piece(d.x, d.y - d.tail, d.y, d.r * (1 - .8 * clamp(d.tail / d.r)), d.r, 14);
+      for (let i = 0; i < N; i++) pool[i] = H - level - (level > -14 ? wave[i] : 0);
+      g.uniform1f(U.top, sheet); g.uniform1f(U.grow, 60 * Math.max(0, flood - .75) * 4 * Math.max(0, flood - .75)); g.uniform1i(U.n, n); g.uniform4fv(U.a, A); g.uniform2fv(U.b, B); g.uniform1fv(U.pool, pool);
+      g.drawArrays(g.TRIANGLES, 0, 3);
+    }
+    return frames((dt) => {
+      // Too much for this phone: a coarser picture rather than a jerky one.
+      if (dt > .028 && ++late > 3 && fine > .5) { late = 0; fine *= .7; c.width = W * k * fine; c.height = H * k * fine; g.viewport(0, 0, c.width, c.height); g.uniform1f(at_('k'), k * fine); }
+      left += Math.min(dt, .1); for (; left > 0; left -= 1 / 240) step(1 / 240); // small steps: the same goop at any frame rate
+      if (flood < 1) { draw(); return false; }
+      c.style.background = color; return true;
     });
   }
 
@@ -91,10 +132,11 @@
   }
   const WAYS = { goop, print };
 
-  // Half speed from a third of the way while the app is still loading: the wait is part of the show.
-  function play(ms, draw) {
-    return new Promise((done) => { let last, t = 0; const frame = (now) => { if (!busy) return; t = Math.min(1, t + (now - (last ?? now)) / ms * (loaded || t < .35 ? 1 : .5)); last = now; draw(t); if (t < 1) requestAnimationFrame(frame); else done(); }; requestAnimationFrame(frame); });
+  // `draw` gets the seconds since the last frame, until it says it's done.
+  function frames(draw) {
+    return new Promise((done) => { let last; const frame = (now) => { if (!busy) return; const over = draw((now - (last ?? now)) / 1000); last = now; if (over) done(); else requestAnimationFrame(frame); }; requestAnimationFrame(frame); });
   }
+  const play = (ms, draw) => { let t = 0; return frames((dt) => { t = Math.min(1, t + dt * 1000 / ms); draw(t); return t === 1; }); };
   function reset() {
     clearTimeout(giveUp); busy = false; made.forEach((e) => e.remove()); made = [];
     if (undo) undo(); undo = null; html.classList.remove('going');
