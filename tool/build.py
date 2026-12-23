@@ -1,5 +1,5 @@
 """Draws the dingo, the horizon, the icons and the page. python3 tool/build.py"""
-import json, pathlib
+import html, json, pathlib
 from PIL import Image, ImageColor
 ROOT = pathlib.Path(__file__).parent.parent; PUB = ROOT / 'public'
 C = {'g': '#E08A32', 'd': '#B9621F', 'w': '#FFF4DF', 'k': '#2A1838', 'p': '#8F3F35', 'n': '#2A1839'}  # n: the nose while howling, lighter at night (style.css)
@@ -135,17 +135,20 @@ APPS = [
    [('Get it for Android', '/api/get/roadie')]),
 ]
 more = lambda ls: '<span>' + ''.join(f'<a href="{u}">{l}</a>' for l, u in ls) + '</span>' if ls else ''
+# The way into an app, for links to its own page only (public/go.js).
+WAYS = {a['look']['url']: {k: v for k, v in a['look'].items() if k != 'url'} for a in json.loads((ROOT / 'tool/arrivals.json').read_text()).values()}
+way = lambda u: f' data-way="{html.escape(json.dumps(WAYS[u]))}"' if u in WAYS else ''
 KING = 'Pawn Takes <span class="king">King</span>'
 apps = ''.join(f'''
       <li>
-        <a class="pic" href="{ls[0][1]}" tabindex="-1" aria-hidden="true"><img src="/img/{i}.png" alt="" width="72" height="72"></a>
+        <a class="pic" href="{ls[0][1]}"{way(ls[0][1])} tabindex="-1" aria-hidden="true"><img src="/img/{i}.png" alt="" width="72" height="72"></a>
         <h2>{KING if i == 'chess' else n}</h2>
         <p>{t}</p>
-        <div class="links"><a class="go" href="{ls[0][1]}">{ls[0][0]}</a>{more(ls[1:])}</div>
+        <div class="links"><a class="go" href="{ls[0][1]}"{way(ls[0][1])}>{ls[0][0]}</a>{more(ls[1:])}</div>
       </li>''' for i, n, t, ls in APPS)
 ABOUT = 'Apps for photos, card nights, movie nights, chess, focus and the road.'
 page = (ROOT / 'tool/page.html').read_text()
-for k, v in {'DINGO': DINGO, 'FAR': FAR, 'NEAR': NEAR, 'FLOOR': FLOOR, 'MOON': MOON, 'STARS': STARS, 'GAZE': GAZE, 'APPS': apps, 'ABOUT': ABOUT}.items(): page = page.replace('{{' + k + '}}', v)
+for k, v in {'DINGO': DINGO, 'FAR': FAR, 'NEAR': NEAR, 'FLOOR': FLOOR, 'MOON': MOON, 'STARS': STARS, 'GAZE': GAZE, 'APPS': apps, 'SOON': json.dumps({'prefetch': [{'urls': list(WAYS), 'eagerness': 'moderate'}]}), 'ABOUT': ABOUT}.items(): page = page.replace('{{' + k + '}}', v)
 assert '{{' not in page
 (PUB / 'index.html').write_text(page)
 

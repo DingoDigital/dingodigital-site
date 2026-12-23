@@ -1,0 +1,38 @@
+// Do the ways into the apps (public/go.js) still end where each app begins? Reads the apps' live pages.
+//   node tool/arrivals.mjs           says what changed; colours and pictures are updated in tool/arrivals.json by itself
+//   node tool/arrivals.mjs --seen    after looking at a changed opening (and redrawing the way if needed): remember it
+import {createHash} from 'node:crypto';
+import {execFileSync} from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const file = path.join(import.meta.dirname, 'arrivals.json'), old = JSON.parse(fs.readFileSync(file, 'utf8')), seen = process.argv.includes('--seen');
+const get = u => execFileSync('curl', ['-sfL', '-m', '20', u], {maxBuffer: 2e7}).toString();
+const find = (text, re, what) => text.match(re)?.[1] ?? (() => { throw new Error(`can't find ${what}`); })();
+const APPS = {
+  duel() {
+    const url = 'https://duel.dingodigital.app/', page = get(url);
+    // The ghost's opening is drawn in Dart: its source is public.
+    const src = ['launch_curtain', 'launch_sim'].map(f => get(`https://raw.githubusercontent.com/Delectible/Duel/main/lib/core/startup/${f}.dart`)).join('');
+    const css = find(page, /<style>([\s\S]*?)<\/style>/, 'the page style');
+    return [{way: 'goop', url, color: find(css, /html, body \{[^}]*background: (#\w{6})/, 'the yellow'), ink: find(css, /color: (#\w{6})/, 'the ink'), live: url + 'manifest.json'}, css + find(page, /(<div id="loading"[\s\S]*?<\/div>\s*<\/div>)/, 'the loading part') + src];
+  },
+  darkroom() {
+    const url = 'https://darkroomcamera.app/', css = get(url + 'style.css'), page = get(url);
+    const table = find(css, /(body::after\{[^}]*\})/, 'the table'), shade = find(css, /body::before\{[^}]*background:(linear-gradient\([^;]*\));/, 'the shade');
+    const parts = [table, shade, ...css.match(/\.hero-print[^{]*\{[^}]*\}|@keyframes develop\{(?:[^{}]*\{[^}]*\})*\}|\.pre [^{]*\{[^}]*\}/g) ?? []];
+    return [{way: 'print', url, color: find(table, /background:(#\w{6})/, 'the dark'), shade, wood: new URL(find(table, /url\(([^)]+)\)/, 'the wood'), url).href}, parts.join('') + find(page, /(<figure class="hero-print"[\s\S]*?<\/figure>)/, 'the print')];
+  },
+};
+const out = {...old}; let news = 0;
+for (const [id, read] of Object.entries(APPS)) {
+  try {
+    const [look, opening] = read(), mark = createHash('sha1').update(opening.replace(/\s+/g, ' ')).digest('hex').slice(0, 12), was = old[id];
+    const changed = Object.keys(look).filter(k => look[k] !== was?.look[k]);
+    if (changed.length) { news++; console.log(`${id}: ${changed.join(', ')} updated. Build, look, put it live.`); }
+    if (was?.opening !== mark && !seen) { news++; console.log(`${id}: its opening changed. Film it (node tool/way.cjs ${id}), redraw the way if it no longer fits, then --seen.`); }
+    out[id] = {look, opening: seen || !was ? mark : was.opening};
+  } catch (e) { news++; console.log(`${id}: ${e.message.split('\n')[0]}. The way in may no longer fit.`); }
+}
+fs.writeFileSync(file, JSON.stringify(out, null, 1) + '\n');
+if (!news) console.log('Every way in still ends where its app begins.');

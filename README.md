@@ -11,6 +11,15 @@ The front page of Dingo Digital: a pixel dingo, and the apps.
   (needs Pillow). Don't edit `public/index.html` by hand.
 - `node tool/shots.cjs` takes pictures on five screen sizes, day and night, into `shots/`,
   and redraws the share picture (needs Playwright).
+- Tapping through to Duel or Darkroom plays that app's own way in (`public/go.js`)
+  and ends on the exact picture its page opens with. `tool/arrivals.json` holds the
+  colours and a mark of each opening. `node tool/arrivals.mjs` (also run by
+  `status.mjs`) compares them with the live apps: it updates colours by itself and
+  says when an opening changed. Then film it (`node tool/way.cjs duel`), redraw the
+  way if it no longer fits, `--seen`, build, deploy. Duel's yellow is also read live
+  by the page. A new way: a drawing in `WAYS`, and its app in `arrivals.mjs`.
+- Chrome drops a half-finished download when the page changes, so the way in waits
+  for what the app needs. That only helps apps on `*.dingodigital.app` (shared cache).
 - Sisyphus and Roadie aren't in a store: their buttons go through
   `server/index.js`, which finds the newest build on GitHub (test:
   `node --test server/index.test.mjs`). Once one is in a store, link that.

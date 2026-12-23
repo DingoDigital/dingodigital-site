@@ -127,3 +127,6 @@ footer p { position: relative; max-width: 1240px; margin: 8px auto 0; }
 /* He leans, falls, lies there a moment and gets up again. */
 @keyframes topple { 0% { transform: none; animation-timing-function: ease-in; } 26% { transform: rotate(calc(24deg * var(--fall, 1))); animation-timing-function: ease-out; } 34% { transform: rotate(calc(19deg * var(--fall, 1))); } 42%, 62% { transform: rotate(calc(23deg * var(--fall, 1))); animation-timing-function: ease-in-out; } 80% { transform: rotate(calc(-5deg * var(--fall, 1))); } 91% { transform: rotate(calc(2deg * var(--fall, 1))); } 100% { transform: none; } }
 @media (min-width: 640px) and (max-width: 699px) and (max-height: 520px) { .moon { display: none; } }
+/* On the way into an app (go.js) the page holds still. */
+.going { overflow: hidden; }
+.going .dingo { pointer-events: none; }

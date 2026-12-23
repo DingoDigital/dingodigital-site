@@ -1,0 +1,22 @@
+{
+ "duel": {
+  "look": {
+   "way": "goop",
+   "url": "https://duel.dingodigital.app/",
+   "color": "#FFC745",
+   "ink": "#2B2D42",
+   "live": "https://duel.dingodigital.app/manifest.json"
+  },
+  "opening": "67e88deae333"
+ },
+ "darkroom": {
+  "look": {
+   "way": "print",
+   "url": "https://darkroomcamera.app/",
+   "color": "#24160e",
+   "shade": "linear-gradient(#0000,#140b06cc 70%)",
+   "wood": "https://darkroomcamera.app/img/wood.jpg"
+  },
+  "opening": "8ec017b861e9"
+ }
+}

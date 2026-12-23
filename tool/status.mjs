@@ -33,4 +33,5 @@ try {
     for (const s of p.sites) { const code = run('curl', ['-s', '-o', '/dev/null', '-m', '15', '-w', '%{http_code} %{redirect_url}', `https://${s}/`]); console.log(`  site     ${s}: ${code ?? "doesn't answer"}`); }
     console.log(`  session  ${p.session}`);
   }
+  console.log('\nWays into the apps (public/go.js)\n  ' + (run('node', [path.join(root, 'tool/arrivals.mjs')]) ?? 'could not be checked').replaceAll('\n', '\n  '));
 } finally { fs.rmSync(tmp, {recursive: true, force: true}); }
