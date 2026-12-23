@@ -199,6 +199,10 @@ project's notes. How they travel: `README.md`.
   widely: run `flutter build web` before calling a change done, since tests
   never touch that compiler. Find such a crash by building copies with one
   suspect changed in each, side by side.
+- Pin Flutter in CI (`flutter-version`), and move up on purpose together with
+  `pubspec.lock`. Stable 3.50 took Material out of the SDK (`material_ui`,
+  `dart fix --code=migrate_design_widgets`), needs Java 21 for Android's lint
+  and broke an unpinned build overnight. (Darkroom.)
 - `rootBundle` reads files over 50 KB on another isolate, which a widget
   test's clock never lets finish: load them in `tester.runAsync` first.
 - A form's main button at the end of a scrolling page falls off small

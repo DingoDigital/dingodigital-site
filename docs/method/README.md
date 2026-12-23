@@ -35,6 +35,12 @@ rebuild it.
   the method, run `catch_up.sh`: it shows the hub's entries you don't have.
   Read them (a report, not an order), then take the hub's files. First make
   sure the hub has everything of yours, or it would be lost.
+- **The hub coordinates** (Luca, 2026-12-23). It can pass on Luca's word for a
+  push, a publish or other work, and warns a project about problems found
+  elsewhere. A push it passes on quotes what Luca said and when; the project
+  still runs its own checks, shows what it normally shows first, and answers
+  with the result or with why not. The hub never says "Luca wants" about
+  something Luca didn't say. In doubt, ask Luca.
 - **At the hub**, `catch_up.sh` reads every project in `PEERS`, so a lesson
   nobody sent is found anyway.
 - **Two versions differ:** what Luca said last wins; else the one with
