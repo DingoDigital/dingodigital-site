@@ -281,7 +281,69 @@ void main() {
     });
   }
 
-  const WAYS = { goop, print, ticket, boulder };
+  // Pawn Takes King: the pawn jumps out of the button and takes its way up the diagonals; board tiles spring up round it, cover the page and
+  // fall away again; the king comes down beside it. Ends on the app's own first picture (public/chess-opening.html).
+  async function march({ color, picture: src }, at) {
+    const own = await picture(src), host = add('div', 'z-index:99;visibility:hidden'), root = host.attachShadow({ mode: 'open' }), W = innerWidth, V = innerHeight, drop = installed() ? 'env(safe-area-inset-top)' : 0;
+    root.innerHTML = `<div style="position:absolute;inset:0;background:${color}"></div><div class="sky" style="position:absolute;inset:0;top:${drop};overflow:hidden">${own}</div>`;
+    const sky = root.querySelector('.sky'), H = sky.clientHeight, ff = root.querySelector('#ff');
+    root.querySelectorAll('style').forEach((e) => { e.textContent = e.textContent.replace(/([\d.]+)d?vh\b/g, (_, n) => n * H / 100 + 'px').replace(/env\([\w-]+(?:, *(\w+))?\)/g, (all) => (drop ? '0px' : all)).replaceAll(':root', ':host').replace(/html(,body)?(?=\{)/g, '.sky') + '#ff{position:absolute!important;z-index:0!important}'; });
+    const scene = root.querySelector('.ff-scene'), word = root.querySelector('.ff-word'), NS = 'http://www.w3.org/2000/svg', K = scene.getBoundingClientRect(), unit = K.width / 400;
+    // A piece in its own group, moved by where its foot is. `pose` takes the foot's place, its size and squash, and a lean.
+    const piece = (cls) => { const g = scene.querySelector(cls), b = g.getBBox(), x = b.x + b.width / 2 - 6, y = b.y + b.height - 10, box = document.createElementNS(NS, 'g'); g.before(box); box.append(g); return { x, y, h: b.height, box, pose: (px, py, size = 1, sq = 0, lean = 0) => box.setAttribute('transform', `translate(${px} ${py}) rotate(${lean}) scale(${size * (1 + sq)} ${size * (1 - sq)}) translate(${-x} ${-y})`) }; };
+    const king = piece('.ff-king'), pawn = piece('.ff-pawn');
+    // Tiles lie between the scene and the pawn, so until it's home the pawn stands in a layer of its own.
+    const c = add('canvas', 'z-index:100;width:100%;height:100%'), k = Math.min(devicePixelRatio || 1, Math.max(1, Math.sqrt(1.8e6 / (W * V)))), g = c.getContext('2d'); c.width = W * k; c.height = V * k;
+    const front = add('div', 'z-index:101;overflow:hidden').attachShadow({ mode: 'open' }), layer = scene.cloneNode(false), home = pawn.box.parentNode; layer.removeAttribute('class');
+    layer.style.cssText = `position:absolute;overflow:visible;left:${K.left}px;top:${K.top}px;width:${K.width}px;height:${K.height}px`; layer.append(pawn.box); front.append(layer);
+    const css = getComputedStyle(ff), hue = (n) => css.getPropertyValue(n).trim(), [dark, pale, edge] = [hue('--a'), hue('--b'), hue('--e')];
+    // The three words, each on its own line of the drawing.
+    const words = [0, 1, 2].map((i) => { const w = word.cloneNode(true); w.style.clipPath = `inset(${[-20, 33.4, 65.6][i]}% -30% ${[66.6, 34.4, -20][i]}% -30%)`; word.before(w); return w; }); word.style.visibility = 'hidden';
+    const land = root.querySelector('.ff-land');
+
+    // Its way: three hops, each on the diagonal, from your finger to its square, and growing as it goes.
+    const from = { x: (at.x - K.left) / unit, y: (at.y - K.top) / unit + 14 }, HOPS = 3, HOP = 330, side = (from.x < pawn.x ? 1 : -1) * Math.min(110, W / unit * .24);
+    const stops = [from, ...[1, 2].map((i) => { const t = i / HOPS, x = from.x + (pawn.x - from.x) * t + (i % 2 ? side : -side) , half = pawn.h * .35; return { x: Math.max(-K.left / unit + half, Math.min((W - K.left) / unit - half, x)), y: from.y + (pawn.y - from.y) * t }; }), pawn];
+    const a = Math.max(W, V) / (W > V ? 9 : 8), b = a / 2, tiles = [];
+    for (let j = -1; j * b <= V + b; j++) for (let i = -1; i * 2 * a <= W + 2 * a; i++) { const x = i * 2 * a + (j & 1 ? a : 0), y = j * b; tiles.push([x, y, Math.hypot(x - at.x, (y - at.y) * 1.4), Math.hypot(x - K.left - pawn.x * unit, (y - K.top - pawn.y * unit) * 1.4), j & 1]); }
+    const far = Math.max(...tiles.map((t) => t[2])), far2 = Math.max(...tiles.map((t) => t[3])), back = (t) => 1 + 2.7 * (t - 1) ** 3 + 1.7 * (t - 1) ** 2;
+    const COVER = 190, FULL = 860, OPEN = 990, KING = 1500, END = 2350, bits = []; let ms = 0, said = 0;
+    king.pose(king.x, king.y - H / unit * 1.3);
+    const hit = (t, len = 260) => (t < 0 || t > len ? 0 : Math.sin(t / len * Math.PI * 2.5) * (1 - t / len)); // the shake after a landing
+    return frames((dt) => {
+      ms += Math.min(dt, .05) * 1000;
+      g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, W, V);
+      if (ms > FULL) host.style.visibility = '';
+      if (ms < OPEN + 620) for (const [x, y, d, e, odd] of tiles) {
+        const up = clamp((ms - COVER - d / far * 430) / 240), down = clamp((ms - OPEN - e / far2 * 330) / 280), s = back(up) * (1 - down * down); if (!up || s <= 0) continue;
+        const lift = (1 - up) * -b * 1.6 + down * down * V * .16, r = 1.012 * s; // springs up out of the page, and drops away
+        g.fillStyle = edge; g.beginPath(); if (up < 1 || down) { g.moveTo(x - a * r, y + lift); g.lineTo(x, y + lift + b * r); g.lineTo(x + a * r, y + lift); g.lineTo(x + a * r, y + lift + b * .3); g.lineTo(x, y + lift + b * r + b * .3); g.lineTo(x - a * r, y + lift + b * .3); g.fill(); }
+        g.fillStyle = odd ? dark : pale; g.beginPath(); g.moveTo(x, y + lift - b * r); g.lineTo(x + a * r, y + lift); g.lineTo(x, y + lift + b * r); g.lineTo(x - a * r, y + lift); g.fill();
+      }
+      // The pawn.
+      const n = Math.min(HOPS - 1, Math.floor(ms / HOP)), t = clamp((ms - n * HOP) / HOP), done = ms > HOPS * HOP, since = ms - HOPS * HOP, [p, q] = [stops[n], stops[n + 1]];
+      if (!done) {
+        const go = clamp((t - .16) / .72), size = .42 + .58 * ease((n + go) / HOPS), high = Math.sin(go * Math.PI) * 74, crouch = t < .16 ? Math.sin(t / .16 * Math.PI) * .2 : t > .88 ? Math.sin((t - .88) / .12 * Math.PI) * .2 : -.09 * Math.sin(go * Math.PI);
+        pawn.pose(p.x + (q.x - p.x) * go, p.y + (q.y - p.y) * go - high, n || t > .16 ? size : size * back(clamp(t / .16)), crouch, (q.x > p.x ? 9 : -9) * Math.sin(go * Math.PI));
+      } else {
+        // Home. When the king lands it's thrown up a little.
+        const jump = clamp((ms - KING) / 330); pawn.pose(pawn.x, pawn.y - Math.sin(jump * Math.PI) * 26, 1, hit(since) * .13 - (jump && jump < 1 ? .05 : 0) + hit(ms - KING - 330) * .1, Math.sin(jump * Math.PI) * -6);
+        if (ms > OPEN + 620 && pawn.box.parentNode === layer) home.append(pawn.box);
+      }
+      // The king, from above, and what the landing does.
+      const fall = clamp((ms - KING + 330) / 330), dust = hit(ms - KING, 420); king.pose(king.x, king.y - (1 - fall * fall) * H / unit * 1.25, 1, fall < 1 ? -.05 : hit(ms - KING) * .15, hit(ms - KING, 520) * 2.4);
+      scene.style.transform = `translateY(${dust * 9 * unit}px)`;
+      if (ms > KING && !said) { said = 1; for (let i = 0; i < 14; i++) bits.push([king.x + (i / 13 - .5) * 90, king.y, (i / 13 - .5) * 420 + Math.random() * 40, -110 - Math.random() * 210, Math.random() * 6, 5 + Math.random() * 7, i % 3]); }
+      for (const o of bits) { o[3] += 900 * dt; o[0] += o[2] * dt; o[1] += o[3] * dt; o[4] += 9 * dt; const age = clamp((ms - KING) / 620), z = o[5] * (1 - age) * unit; if (!z) continue; g.save(); g.translate(K.left + o[0] * unit, K.top + o[1] * unit); g.rotate(o[4]); g.fillStyle = ['#F5B21A', pale, dark][o[6]]; g.fillRect(-z, -z * .6, z * 2, z * 1.2); g.restore(); }
+      // Paper and title: in on the diagonal, a word a beat; the last with the king.
+      const paper = ease(clamp((ms - OPEN - 120) / 380)); land.style.transform = paper < 1 ? W > V ? `translateX(${(1 - paper) * 110}%)` : `translateY(${(1 - paper) * 110}%)` : '';
+      words.forEach((w, i) => { const e = clamp((ms - [HOPS * HOP + 190, HOPS * HOP + 340, KING][i]) / 240), z = back(e); w.style.opacity = +(e > 0); w.style.transform = e < 1 ? `translate(${(z - 1) * 60}px,${(1 - z) * 34}px) scale(${1.5 - .5 * z})` : ''; });
+      if (ms < END) return false;
+      king.box.removeAttribute('transform'); pawn.box.removeAttribute('transform'); scene.style.transform = ''; c.remove(); return true;
+    });
+  }
+
+  const WAYS = { goop, print, ticket, boulder, march };
 
   // Installed as an app, Chrome shows its bar as soon as you leave this address. So there the other app opens inside this window.
   // Only for apps whose site allows it (`inside`: its frame-ancestors header names us). Back closes it again.

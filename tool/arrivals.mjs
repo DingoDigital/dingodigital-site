@@ -41,6 +41,14 @@ const APPS = {
     const [day, night] = [...own.matchAll(/html(?:,body)?\{background:linear-gradient\((#\w{6})/g)].map(m => m[1]);
     return [{way: 'boulder', url, color: day, night, picture: '/sisyphus-opening.html', flutter: opens(url), inside: inside(url)}, own];
   },
+  chess() {
+    // CHESS=http://localhost:8123/ tries a version that isn't live yet.
+    const url = 'https://chess.dingodigital.app/', at = process.env.CHESS ?? url, page = get(at), own = [...page.matchAll(/<!-- FIRST-FRAME -->\s*([\s\S]*?)\s*<!-- \/FIRST-FRAME -->/g)].map(m => m[1]).join('\n');
+    if (/<script|<iframe|\son\w+=|javascript:|https?:/i.test(own) || !['id="ff"', 'ff-scene', 'ff-pawn', 'ff-king', 'ff-word', 'ff-land', 'ff-nav', '--a:', '--b:', '--e:'].every(k => own.includes(k))) throw new Error('the first picture is built differently now: look at `march` in public/go.js');
+    fs.writeFileSync(path.join(import.meta.dirname, '../public/chess-opening.html'), own + '\n');
+    const [day, night] = [...page.matchAll(/name="theme-color" content="(#\w{6})"/g)].map(m => m[1]);
+    return [{way: 'march', url, color: day, night, picture: '/chess-opening.html', flutter: opens(at), inside: inside(at)}, own];
+  },
 };
 const out = {...old}; let news = 0;
 for (const [id, read] of Object.entries(APPS)) {
