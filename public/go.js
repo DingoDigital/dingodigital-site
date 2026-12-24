@@ -226,7 +226,7 @@ void main() {
   function strips(colour) { theme.content = html.style.backgroundColor = body.style.backgroundColor = colour; }
   function inside(a, colour) {
     const name = document.title, f = document.createElement('iframe'), cover = made.slice();
-    f.allow = 'autoplay; fullscreen; screen-wake-lock; clipboard-read; clipboard-write; web-share; gamepad';
+    f.allow = 'autoplay; fullscreen; screen-wake-lock; clipboard-read; clipboard-write; web-share; gamepad; encrypted-media; picture-in-picture';
     f.title = a.closest('li').querySelector('h2').textContent; f.src = a.href;
     f.style.cssText = 'position:fixed;left:0;top:env(safe-area-inset-top);width:100%;height:calc(100% - env(safe-area-inset-top));border:0;z-index:98;opacity:0';
     history.pushState({ app: a.href }, ''); document.title = f.title;
