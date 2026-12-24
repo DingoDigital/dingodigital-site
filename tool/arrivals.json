@@ -45,5 +45,17 @@
    "inside": true
   },
   "opening": "373b639af47e"
+ },
+ "chess": {
+  "look": {
+   "way": "march",
+   "url": "https://chess.dingodigital.app/",
+   "color": "#E3321F",
+   "night": "#1C1833",
+   "picture": "/chess-opening.html",
+   "flutter": false,
+   "inside": true
+  },
+  "opening": "0373e1a43b1b"
  }
 }
