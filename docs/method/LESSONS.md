@@ -145,6 +145,11 @@ The rest is in `METHOD.md`, "Talking with Luca".
 - **A new web address** drops a few percent of connections from a cloud
   session at first (502 on CONNECT; gone within about 2.5 hours). Retry live
   checks, and compare with an older address before blaming the app.
+- One site leading into another without a seam: use the next app's own first
+  picture, in its own layers, from the first moment; a simpler drawing that
+  fades into the real one looks broken. Compare the last frame with the app's
+  first by pixels. Move plain boxes, not parts inside an SVG. Release the app
+  first, then the site that leads into it.
 
 ## Flutter gotchas
 - Flutter `Image` resets its frame state on a provider change even with
