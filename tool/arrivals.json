@@ -41,10 +41,10 @@
    "night": "#070A1B",
    "picture": "/sisyphus-opening.html",
    "layers": "https://sisyphus.dingodigital.app/first/",
-   "flutter": true,
+   "flutter": false,
    "inside": true
   },
-  "opening": "373b639af47e"
+  "opening": "be4dc78633f1"
  },
  "chess": {
   "look": {
