@@ -34,12 +34,14 @@ const APPS = {
     return [{way: 'ticket', url, color: find(page, /name="theme-color" content="(#\w{6})"/, 'the dark'), gold: find(logo, /fill='(#\w{6})'/, 'the gold'), shape: find(logo, / d='([^']+)'/, 'the shape'), inside: inside(url)}, logo + wait];
   },
   sisyphus() {
-    const url = 'https://sisyphus.dingodigital.app/', page = get(url), own = find(page, /<!-- FIRST-FRAME -->\s*([\s\S]*?)\s*<!-- \/FIRST-FRAME -->/, 'the first picture');
-    // His page's first picture, drawn without a script: our way in ends on this very copy.
-    if (/<script|<iframe|\son\w+=|javascript:|https?:/i.test(own) || !['id="ff"', 'ff-land', 'ff-figure', 'clipPath'].every(k => own.includes(k))) throw new Error('the first picture is built differently now: look at `boulder` in public/go.js');
-    fs.writeFileSync(path.join(import.meta.dirname, '../public/sisyphus-opening.html'), own + '\n');
+    // SISYPHUS=http://localhost:8124/ tries a version that isn't live yet.
+    const url = 'https://sisyphus.dingodigital.app/', at = process.env.SISYPHUS ?? url, own = find(get(at), /<!-- FIRST-FRAME -->\s*([\s\S]*?)\s*<!-- \/FIRST-FRAME -->/, 'the first picture').replace(/<link[^>]*>\s*/g, '');
+    // His page's first picture, drawn without a script: our way in ends on this very copy, with the pictures from his site.
+    if (/<script|<iframe|\son\w+=|javascript:|https?:/i.test(own) || !['id="ff"', 'ff-sky', 'ff-land', 'ff-shadow', 'ff-stone', 'ff-figure', 'url(first/day-land-wide.webp)', '1200% 100%', 'width:calc(var(--u)*0.15534)'].every(k => own.includes(k))) throw new Error('the first picture is built differently now: look at `boulder` in public/go.js');
+    fs.writeFileSync(path.join(import.meta.dirname, '../public/sisyphus-opening.html'), own.replaceAll('url(first/', `url(${at}first/`) + '\n');
     const [day, night] = [...own.matchAll(/html(?:,body)?\{background:linear-gradient\((#\w{6})/g)].map(m => m[1]);
-    return [{way: 'boulder', url, color: day, night, picture: '/sisyphus-opening.html', flutter: opens(url), inside: inside(url)}, own];
+    const art = ['day', 'night'].flatMap(t => ['land', 'stone', 'figure'].map(n => createHash('sha1').update(execFileSync('curl', ['-sfL', '-m', '20', `${at}first/${t}-${n}.webp`])).digest('hex')));
+    return [{way: 'boulder', url, color: day, night, picture: '/sisyphus-opening.html', layers: at + 'first/', flutter: opens(at), inside: inside(at)}, own + art];
   },
   chess() {
     // CHESS=http://localhost:8123/ tries a version that isn't live yet.

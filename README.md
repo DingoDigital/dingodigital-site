@@ -17,7 +17,7 @@ The front page of Dingo Digital: a pixel dingo, and the apps.
   `status.mjs`) compares them with the live apps: it updates colours by itself and
   says when an opening changed. Then film it (`node tool/way.cjs duel`), redraw the
   way if it no longer fits, `--seen`, build, deploy. Duel's yellow is also read live
-  by the page. A new way: a drawing in `WAYS`, and its app in `arrivals.mjs`.
+  by the page. Sisyphus: `node tool/stone.cjs` bakes his boulder again if its shader changes; `SISYPHUS=` or `CHESS=` a local address tries a version that isn't live yet. A new way: a drawing in `WAYS`, and its app in `arrivals.mjs`.
 - Chrome drops a half-finished download when the page changes, so the way in waits
   for what the app needs. That only helps apps on `*.dingodigital.app` (shared cache).
 - Installed as an app, leaving this address brings Chrome's bar back (Android has no

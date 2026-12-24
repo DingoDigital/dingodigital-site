@@ -40,7 +40,8 @@
    "color": "#3A4A80",
    "night": "#070A1B",
    "picture": "/sisyphus-opening.html",
-   "flutter": false,
+   "layers": "https://sisyphus.dingodigital.app/first/",
+   "flutter": true,
    "inside": true
   },
   "opening": "373b639af47e"
