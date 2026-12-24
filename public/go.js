@@ -298,7 +298,7 @@ void main() {
     layer.style.cssText = `position:absolute;overflow:visible;left:${K.left}px;top:${K.top}px;width:${K.width}px;height:${K.height}px`; layer.append(pawn.box); front.append(layer);
     const css = getComputedStyle(ff), hue = (n) => css.getPropertyValue(n).trim(), [dark, pale, edge] = [hue('--a'), hue('--b'), hue('--e')];
     // The three words, each on its own line of the drawing.
-    const words = [0, 1, 2].map((i) => { const w = word.cloneNode(true); w.style.clipPath = `inset(${[-20, 33.4, 65.6][i]}% -30% ${[66.6, 34.4, -20][i]}% -30%)`; word.before(w); return w; }); word.style.visibility = 'hidden';
+    const words = [0, 1, 2].map((i) => { const w = word.cloneNode(true); w.style.clipPath = `inset(${[-20, 33.4, 65.6][i]}% -30% ${[66.6, 34.4, -20][i]}% -30%)`; const box = document.createElement('div'); box.style.cssText = 'position:absolute;inset:0'; box.append(w); word.before(box); return box; }); // plain boxes do the moving: a Pixel once left a moving drawing where it was word.style.visibility = 'hidden';
     const land = root.querySelector('.ff-land');
 
     // Its way: three hops, each on the diagonal, from your finger to its square, and growing as it goes.
@@ -332,14 +332,14 @@ void main() {
       }
       // The king, from above, and what the landing does.
       const fall = clamp((ms - KING + 330) / 330), dust = hit(ms - KING, 420); king.pose(king.x, king.y - (1 - fall * fall) * H / unit * 1.25, 1, fall < 1 ? -.05 : hit(ms - KING) * .15, hit(ms - KING, 520) * 2.4);
-      scene.style.transform = `translateY(${dust * 9 * unit}px)`;
+      ff.style.transform = dust ? `translateY(${dust * 9 * unit}px)` : '';
       if (ms > KING && !said) { said = 1; for (let i = 0; i < 14; i++) bits.push([king.x + (i / 13 - .5) * 90, king.y, (i / 13 - .5) * 420 + Math.random() * 40, -110 - Math.random() * 210, Math.random() * 6, 5 + Math.random() * 7, i % 3]); }
       for (const o of bits) { o[3] += 900 * dt; o[0] += o[2] * dt; o[1] += o[3] * dt; o[4] += 9 * dt; const age = clamp((ms - KING) / 620), z = o[5] * (1 - age) * unit; if (!z) continue; g.save(); g.translate(K.left + o[0] * unit, K.top + o[1] * unit); g.rotate(o[4]); g.fillStyle = ['#F5B21A', pale, dark][o[6]]; g.fillRect(-z, -z * .6, z * 2, z * 1.2); g.restore(); }
       // Paper and title: in on the diagonal, a word a beat; the last with the king.
       const paper = ease(clamp((ms - OPEN - 120) / 380)); land.style.transform = paper < 1 ? W > V ? `translateX(${(1 - paper) * 110}%)` : `translateY(${(1 - paper) * 110}%)` : '';
-      words.forEach((w, i) => { const e = clamp((ms - [HOPS * HOP + 190, HOPS * HOP + 340, KING][i]) / 240), z = back(e); w.style.opacity = +(e > 0); w.style.transform = e < 1 ? `translate(${(z - 1) * 60}px,${(1 - z) * 34}px) scale(${1.5 - .5 * z})` : ''; });
+      words.forEach((w, i) => { const e = clamp((ms - [HOPS * HOP + 190, HOPS * HOP + 340, KING][i]) / 240), z = back(e); w.style.opacity = +(e > 0); w.style.transform = e < 1 ? `translate(${(z - 1) * 60}px,${(1 - z) * 34}px) scale(${1.5 - .5 * z})` : ''; w.style.transformOrigin = '120px 120px'; });
       if (ms < END) return false;
-      king.box.removeAttribute('transform'); pawn.box.removeAttribute('transform'); scene.style.transform = ''; c.remove(); return true;
+      king.box.removeAttribute('transform'); pawn.box.removeAttribute('transform'); ff.style.transform = ''; c.remove(); return true;
     });
   }
 
