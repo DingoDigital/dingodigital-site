@@ -172,54 +172,68 @@ void main() {
   // Sisyphus: the boulder rolls right over this page, and his mountain is behind it. It teeters on the summit, goes back down,
   // hopping from ledge to ledge, and he catches it. The painting is his page's own first picture (public/sisyphus-opening.html,
   // copied by tool/arrivals.mjs), so the end is exactly where his page starts, whatever it looks like by then.
-  // His stone itself, lit as in the app (shaders/stone.frag there); its surface comes ready-made (tool/stone.cjs).
+  // The boulder, cut from flat faces in the drawing's own colours. `P` are its faces, already turned; it settles into the round stone of the picture (`round`).
   const STONE = `#version 300 es
-precision highp float; uniform vec2 size, c; uniform float R, k, spin, show, lod; uniform vec3 sun, air, earth; uniform sampler2D tone, slope; out vec4 o;
-float h(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
-float n2(vec2 p) { vec2 i = floor(p), f = p - i; f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + 1.), f.x), f.y); }
-const float CR = .82534, SR = .56464;
-vec3 turn(vec3 n) { float a = cos(spin), b = sin(spin); n = vec3(a * n.x + b * n.y, a * n.y - b * n.x, n.z); return vec3(n.x, CR * n.y + SR * n.z, CR * n.z - SR * n.y); }
-vec3 back(vec3 n) { float a = cos(spin), b = sin(spin); n = vec3(n.x, CR * n.y - SR * n.z, SR * n.y + CR * n.z); return vec3(a * n.x - b * n.y, b * n.x + a * n.y, n.z); }
-vec2 uv(vec3 d) { float l = atan(d.y, d.z); if (l < 0.) l += 6.2831853; return vec2((l / 6.2831853 + .01) / 1.02, asin(clamp(d.x, -1., 1.)) / 3.1415927 + .5); }
+precision highp float; uniform vec2 size, c; uniform float R, k, show, round_, shadow; uniform vec4 P[64], K[24]; uniform vec3 E[24]; out vec4 o;
+vec3 tone(float l) { return l < .5 ? mix(vec3(.227, .188, .173), vec3(.522, .478, .431), l * 2.) : mix(vec3(.522, .478, .431), vec3(.8, .75, .68), l * 2. - 1.); }
 void main() {
-  vec2 q = (vec2(gl_FragCoord.x, size.y * k - gl_FragCoord.y) / k - c) / R; float r = length(q); if (r > 1.03) discard;
-  float edge = .915 + textureLod(tone, uv(turn(vec3(q / max(r, .001), 0))), lod).b * .115, px = 1.1 / R / k, alpha = (1. - smoothstep(edge - px, edge + px, r)) * show;
-  if (alpha <= 0.) discard;
-  vec2 s = q / edge; vec3 N = vec3(s, sqrt(max(0., 1. - dot(s, s)))), d = turn(N), L = normalize(vec3(-.62, -.42, .5));
-  vec3 m = textureLod(tone, uv(d), lod).rgb, g = textureLod(slope, uv(d), lod).rgb;
-  float l = atan(d.y, d.z), cl = sqrt(max(.0001, 1. - d.x * d.x)), fine = clamp((R - 24.) / 90., 0., 1.);
-  vec3 along = vec3(0, d.z, -d.y) / cl, up = vec3(cl, -d.x * d.y / cl, -d.x * d.z / cl);
-  vec2 a = vec2(l, d.x) * 60., b = vec2(l, d.x) * 23.; float grain = n2(b + 40.);
-  vec3 grad = along * (g.r - .5) + up * (g.g - .5) + (along * (n2(a) + n2(b) - 1.) + up * (n2(a + 90.) + n2(b + 90.) - 1.)) * .075 * fine;
-  vec3 n = back(normalize(d - grad * 3.68 * smoothstep(.02, .5, N.z) * mix(.55, 1., fine)));
-  float t = clamp(m.r + (n2(a + 50.) - .5) * .16 * fine, 0., 1.);
-  vec3 base = vec3(.549, .525, .482), col = mix(mix(vec3(.263, .247, .227), base, smoothstep(.02, .45, t)), vec3(.741, .714, .659), smoothstep(.5, 1., t));
-  col = mix(col, mix(vec3(.47, .5, .3), vec3(.72, .68, .42), grain), m.g * .42); col *= col;
-  float low = smoothstep(-.35, 1., s.y), ao = mix(.45, 1., smoothstep(.12, .6, m.b)) * (1. - .62 * low * low), nl = dot(N, L), shape = smoothstep(-.12, .35, nl), rim = pow(1. - N.z, 4.);
-  vec3 light = sun * max(0., dot(n, L)) * shape + sun * vec3(1, .45, .25) * .1 * exp(-nl * nl * 16.) + air * (.55 - .45 * n.y) * ao + earth * max(0., .25 + .75 * n.y) * (1. - .7 * low) * ao;
-  vec3 x = col * light + sun * shape * pow(max(0., dot(n, normalize(L + vec3(0, 0, 1)))), 26.) * .05 + (air * .85 + sun * .25 * smoothstep(-.3, .9, nl)) * rim * (1. - low) * .55;
-  x = sqrt(max(x / (1. + max(max(x.r, x.g), x.b) * .22), 0.)); o = vec4(min(x, 1.) * alpha, alpha);
+  vec2 q = (vec2(gl_FragCoord.x, size.y * k - gl_FragCoord.y) / k - c) / R; float r = length(q), px = 1. / R / k;
+  float a = 1e3, b = 1e3, lo = -1e3; int ia = 0, ib = 0; vec3 n = vec3(0, 0, 1), n2 = n;
+  for (int i = 0; i < 64; i++) {
+    vec4 p = P[i]; float z = (p.w - dot(p.xy, q)) / p.z;
+    if (p.z > .001) { if (z < a) { b = a; ib = ia; n2 = n; a = z; ia = i; n = p.xyz; } else if (z < b) { b = z; ib = i; n2 = p.xyz; } } else lo = max(lo, z);
+  }
+  vec3 s = vec3(q, sqrt(max(0., 1. - r * r))), L = normalize(vec3(-.5, -.62, .6));
+  float in_ = clamp((a - lo) / px / 3., 0., 1.), ball = clamp((1. - r) / px, 0., 1.), alpha = mix(in_, ball, round_);
+  // Each face one flat tone, a little of the ball's roundness over it.
+  float face = clamp(.5 + .5 * dot(n, L), 0., 1.), whole = clamp(.5 + .5 * dot(normalize(vec3(q, sqrt(max(.02, 1. - r * r)))), L), 0., 1.);
+  vec3 x = tone(clamp((face * .62 + whole * .38 - .28) * 1.32, 0., 1.));
+  x *= .95 + .1 * fract(float(ia) * .618);
+  float d = (b - a) / max(.05, length(n.xy / n.z - n2.xy / n2.z)); // how far to the next face
+  x += (1. - smoothstep(px, max(.012, 2.4 * px), d)) * .05 * (dot(n, L) > dot(n2, L) ? 1. : -.8); // its edges catch the light
+  // Cracks: a few wandering lines (K where a piece starts and how wide, E how it goes on), lit on their lower lip.
+  vec3 v = normalize(vec3(q, a)); float split = 0., lip = 0.;
+  for (int i = 0; i < 24; i++) {
+    vec3 m = v - K[i].xyz, h = E[i]; float t = clamp(dot(m, h) / dot(h, h), 0., 1.), w = K[i].w * (1. - .45 * t), f; m = v - normalize(K[i].xyz + h * t); f = length(m) - w;
+    split = max(split, 1. - smoothstep(-px, px, f)); lip = max(lip, (1. - smoothstep(0., .014 + px, f)) * step(0., dot(m, vec3(.5, .62, 0))));
+  }
+  x = mix(x + lip * .07, vec3(.18, .149, .133), split * .92);
+  float g = length(q - vec2(-.32, -.4)) / 1.6; vec3 drawn = g < .5 ? mix(vec3(.761, .706, .635), vec3(.522, .478, .431), g * 2.) : mix(vec3(.522, .478, .431), vec3(.227, .188, .173), min(1., g * 2. - 1.));
+  x = mix(x, drawn, round_);
+  float under = shadow * .5 * pow(clamp(1. - (length(q - vec2(.03, .07)) - .86) / .34, 0., 1.), 2.);
+  alpha *= show; o = vec4(x * alpha + vec3(.09, .05, .05) * under * (1. - alpha), alpha + under * (1. - alpha));
 }`;
-  const LIGHT = [{ sun: [1.775, 1.05, .575], air: [.4, .37, .5], earth: [.37, .168, .069] }, { sun: [.575, .69, .975], air: [.13, .17, .32], earth: [.05, .06, .1] }]; // home, by day and night: lib/scene/sky.dart there
-  const skin = () => skin.got ??= Promise.all(['tone', 'slope'].map((n) => { const i = new Image(); i.src = `/img/stone-${n}.webp`; return i.decode().then(() => i); })).catch(() => null);
-  function realStone(maps, night) {
+  function cutStone() {
     const W = innerWidth, H = innerHeight, k = Math.min(devicePixelRatio || 1, Math.max(1, Math.sqrt(1.8e6 / (W * H)))), c = document.createElement('canvas'); c.width = W * k; c.height = H * k;
-    const g = maps && c.getContext('webgl2', { antialias: false }); if (!g) return null;
+    const g = c.getContext('webgl2', { antialias: false }); if (!g) return null;
     const pr = g.createProgram(); for (const [kind, src] of [[g.VERTEX_SHADER, '#version 300 es\nvoid main() { gl_Position = vec4(vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4. - 1., 0, 1); }'], [g.FRAGMENT_SHADER, STONE]]) { const s = g.createShader(kind); g.shaderSource(s, src); g.compileShader(s); g.attachShader(pr, s); }
     g.linkProgram(pr); if (!g.getProgramParameter(pr, g.LINK_STATUS)) { console.warn(g.getProgramInfoLog(pr)); return null; }
-    g.useProgram(pr); g.viewport(0, 0, c.width, c.height); g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA); g.enable(g.SCISSOR_TEST);
-    const u = (n) => g.getUniformLocation(pr, n), [uc, ur, us, uo, ul] = ['c', 'R', 'spin', 'show', 'lod'].map(u);
-    maps.forEach((m, i) => { g.activeTexture(g.TEXTURE0 + i); g.bindTexture(g.TEXTURE_2D, g.createTexture()); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, m); g.generateMipmap(g.TEXTURE_2D); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE); g.uniform1i(u(i ? 'slope' : 'tone'), i); });
-    g.uniform2f(u('size'), W, H); g.uniform1f(u('k'), k); for (const [n, v] of Object.entries(LIGHT[+night])) g.uniform3fv(u(n), v);
+    g.useProgram(pr); g.viewport(0, 0, c.width, c.height); g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA);
+    const u = (n) => g.getUniformLocation(pr, n), U = Object.fromEntries(['c', 'R', 'show', 'round_', 'shadow', 'P', 'K', 'E'].map((n) => [n, u(n)])), P = new Float32Array(256), K = new Float32Array(96), E = new Float32Array(72);
+    g.uniform2f(u('size'), W, H); g.uniform1f(u('k'), k);
+    let seed = 11; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+    const unit = (v) => { const l = Math.hypot(...v); return v.map((e) => e / l); }, any = () => { const z = rnd() * 2 - 1, a = rnd() * 6.283, m = Math.sqrt(1 - z * z); return [m * Math.cos(a), m * Math.sin(a), z]; };
+    // Small faces all round, then big flat ones where pieces broke off.
+    const faces = Array.from({ length: 64 }, (_, i) => { if (i > 41) return [...any(), .87 + rnd() * .06]; const z = 1 - 2 * (i + .5) / 42, a = i * 2.39996 + rnd() * .6, m = Math.sqrt(1 - z * z); return [...unit([m * Math.cos(a), m * Math.sin(a), z + (rnd() - .5) * .3]), .94 + rnd() * .03]; });
+    const cracks = []; for (let i = 0; i < 6; i++) { let p = any(), way = any(); for (let n = 0; n < 4; n++) { const bend = any(), to = unit(p.map((e, j) => e + (way[j] + bend[j] * .9) * .24)); cracks.push([p, to, .0125 * (1 - n * .22)]); way = unit(to.map((e, j) => e - p[j])); p = to; } }
     c.style.cssText = 'position:absolute;inset:0;width:100%;height:100%';
+    // `spin` turns it like a wheel, `tumble` towards you and down.
     return { c, draw(stones) {
       g.disable(g.SCISSOR_TEST); g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT); g.enable(g.SCISSOR_TEST);
-      for (const [x, y, r, spin, show = 1] of stones) { const e = r * 1.04; if (show <= 0 || x + e < 0 || x - e > W) continue; g.scissor((x - e) * k, (H - y - e) * k, 2 * e * k, 2 * e * k); g.uniform2f(uc, x, y); g.uniform1f(ur, r / .97); g.uniform1f(us, spin + Math.PI / 2); g.uniform1f(uo, show); g.uniform1f(ul, Math.max(0, Math.log2(512 / (Math.PI * r * k)))); g.drawArrays(g.TRIANGLES, 0, 3); }
+      for (const { x, y, r, spin = 0, tumble = 0, show = 1, round = 0, shadow = 0 } of stones) {
+        const e = r * 1.25; if (show <= 0 || x + e < 0 || x - e > W || y + e < 0 || y - e > H) continue;
+        const cs = Math.cos(spin), ss = Math.sin(spin), ct = Math.cos(tumble), st = Math.sin(tumble);
+        const turned = ([a, b, d]) => { const y1 = b * ct + d * st; return [a * cs - y1 * ss, a * ss + y1 * cs, d * ct - b * st]; };
+        faces.forEach((f, i) => { const v = turned(f); if (Math.abs(v[2]) < .002) v[2] = .002; P.set(v, i * 4); P[i * 4 + 3] = f[3]; });
+        cracks.forEach(([p, to, w], i) => { const a = turned(p), b = turned(to); K.set([...a, w], i * 4); E.set(b.map((e, j) => e - a[j]), i * 3); });
+        g.uniform4fv(U.K, K); g.uniform3fv(U.E, E);
+        g.scissor((x - e) * k, (H - y - e) * k, 2 * e * k, 2 * e * k); g.uniform4fv(U.P, P); g.uniform2f(U.c, x, y); g.uniform1f(U.R, r); g.uniform1f(U.show, show); g.uniform1f(U.round_, round); g.uniform1f(U.shadow, shadow); g.drawArrays(g.TRIANGLES, 0, 3);
+      }
     } };
   }
   const pictures = {}, picture = (src) => pictures[src] ??= fetch(src).then((r) => (r.ok ? r.text() : Promise.reject(r.status)));
   async function boulder({ color, picture: src }) {
-    const [own, maps] = await Promise.all([picture(src), Promise.race([skin(), new Promise((ok) => setTimeout(ok, 700))])]), host = add('div', 'z-index:99;clip-path:inset(0 100% 0 0)'), root = host.attachShadow({ mode: 'open' }), W = innerWidth;
+    const own = await picture(src), host = add('div', 'z-index:99;clip-path:inset(0 0 100% 0)'), root = host.attachShadow({ mode: 'open' }), W = innerWidth;
     root.innerHTML = `<div class="back" style="position:absolute;inset:0;background:${color}"></div><div class="sky" style="position:absolute;inset:0;top:${installed() ? 'env(safe-area-inset-top)' : 0}">${own}</div>`;
     const sky = root.querySelector('.sky'), ff = root.querySelector('#ff'), H = sky.clientHeight;
     root.querySelector('style').textContent = root.querySelector('style').textContent.replace(/([\d.]+)d?vh\b/g, (_, n) => n * H / 100 + 'px').replaceAll(':root', ':host').replace(/html(,body)?(?=\{)/g, '.sky') + '#ff{position:absolute!important;z-index:0!important}'; // inside the space below the camera hole
@@ -228,13 +242,13 @@ void main() {
     const stone = man.cloneNode(true); stone.querySelector('.ff-fig').remove();
     const cut = (s) => { const g = s.querySelector('g[clip-path]'), marks = document.createElementNS('http://www.w3.org/2000/svg', 'g'); marks.append(...[...g.children].filter((e) => e.tagName !== 'circle')); g.append(marks); return (deg) => marks.setAttribute('transform', `rotate(${deg} ${at[0]} ${at[1]})`); };
     const turn = cut(stone); ff.append(stone); [...man.children].forEach((e) => { if (e !== body && e.tagName !== 'defs') e.remove(); });
-    // The same stone, as tall as the screen and then some.
-    const R = innerHeight * .57, unit = R / at[2], big = stone.cloneNode(true); big.removeAttribute('class');
+    // The same stone, a bit wider than the screen's short side: it drops down a phone, and rolls across a wide screen.
+    const V = innerHeight, tall = V > W, R = Math.min(W, V) * .62, unit = R / at[2], big = stone.cloneNode(true); big.removeAttribute('class');
     big.setAttribute('viewBox', `${at[0] - at[2] - 1} ${at[1] - at[2] - 1} ${2 * at[2] + 2} ${2 * at[2] + 2}`); const giant = add('div', 'z-index:100;overflow:hidden').attachShadow({ mode: 'open' });
-    const side = (2 * at[2] + 2) * unit; big.style.cssText = `position:absolute;left:${-side / 2}px;top:${innerHeight / 2 - side / 2}px;width:${side}px;height:${side}px;will-change:transform;filter:${getComputedStyle(man).filter}`;
+    const side = (2 * at[2] + 2) * unit; big.style.cssText = `position:absolute;left:${-side / 2}px;top:${-side / 2}px;width:${side}px;height:${side}px;will-change:transform;filter:${getComputedStyle(man).filter}`;
     const g = big.querySelector('g[clip-path]'), bigMarks = g.lastElementChild; giant.append(big);
-    // With a graphics chip: the real thing, both of them. The drawn small one lies under it, and is what's left at the end.
-    const real = realStone(maps, matchMedia('(prefers-color-scheme: dark)').matches); if (real) { giant.append(real.c); big.style.visibility = 'hidden'; }
+    // With a graphics chip: cut stone that really turns. The drawn ones are for the rest, and the small one is what's left at the end.
+    const real = cutStone(); if (real) { real.c.style.filter = getComputedStyle(man).filter; giant.append(real.c); big.style.display = 'none'; }
     big.querySelectorAll('[stroke-width]').forEach((e) => e.setAttribute('stroke-width', .55)); // thin lines at this size
 
     // The mountain's edge, from the painting; the stone's centre rides one radius above it, touching with whichever side is highest.
@@ -243,14 +257,14 @@ void main() {
     const height = (x) => { if (x <= edge[0][0]) return edge[0][1]; for (let i = 1; i < edge.length; i++) if (x <= edge[i][0]) { const [a, b] = [edge[i - 1], edge[i]]; return a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0] || 1); } return H; };
     const ride = (x) => { let y = Infinity; for (let i = -10; i <= 10; i++) { const d = r * i / 10; y = Math.min(y, height(x + d) - Math.sqrt(r * r - d * d)); } return y; };
     const top = edge.reduce((a, b) => (b[1] < a[1] ? b : a)), DOWN = 1250, ROLL = 900, START = 760, G = H * 3.4;
-    const chip = (x, y, n) => { for (let i = 0; i < n; i++) { const c = document.createElement('div'), s = r * (.2 + Math.random() * .22), dx = r * (Math.random() * 3 - 1), up = r * (.5 + Math.random() * 1.4); c.style.cssText = `position:absolute;left:${x}px;top:${y}px;width:${s}px;height:${s}px;background:#BDB6A8;clip-path:polygon(50% 0,100% 70%,15% 100%)`; ff.append(c); c.animate([{ transform: 'none' }, { transform: `translate(${dx}px,${-up}px) rotate(160deg)`, easing: 'ease-in' }, { transform: `translate(${dx * 1.6}px,${up * .4}px) rotate(330deg)`, opacity: 0 }], { duration: 420, easing: 'ease-out' }).onfinish = () => c.remove(); } };
+    const chip = (x, y, n) => { for (let i = 0; i < n; i++) { const c = document.createElement('div'), s = r * (.2 + Math.random() * .22), dx = r * (Math.random() * 3 - 1), up = r * (.5 + Math.random() * 1.4); c.style.cssText = `position:absolute;left:${x}px;top:${y}px;width:${s}px;height:${s}px;background:#BDB6A8;filter:${getComputedStyle(man).filter};clip-path:polygon(50% 0,100% 70%,15% 100%)`; ff.append(c); c.animate([{ transform: 'none' }, { transform: `translate(${dx}px,${-up}px) rotate(160deg)`, easing: 'ease-in' }, { transform: `translate(${dx * 1.6}px,${up * .4}px) rotate(330deg)`, opacity: 0 }], { duration: 420, easing: 'ease-out' }).onfinish = () => c.remove(); } };
     let ms = 0, y = ride(top[0]), vy = 0, air = 0, left = 0;
     const speed = 1.7 * (top[0] - restX) / DOWN * 1000; // how fast it is when he catches it
     return frames((dt) => {
       ms += Math.min(dt, .05) * 1000;
-      const p = clamp(ms / ROLL), gx = -R * 1.05 + (W + R * 2.1) * (p * .72 + p * p * .28);
-      big.style.transform = `translate(${gx}px,${-Math.abs(Math.sin(gx / R * 4.2)) * H * .012}px)`; bigMarks.setAttribute('transform', `rotate(${gx / R * 57.3} ${at[0]} ${at[1]})`);
-      host.style.clipPath = p < 1 ? `inset(0 ${Math.max(0, W - gx)}px 0 0)` : 'none'; if (p === 1) big.style.display = 'none';
+      const p = clamp(ms / ROLL), far = (tall ? V : W) + R * 2.5, way = -R * 1.25 + far * (p * .6 + p * p * .4), roll = way / R, gx = tall ? W / 2 + Math.sin(roll * 1.7) * W * .02 : way, gy = tall ? way : V / 2 - Math.abs(Math.sin(roll * 4.2)) * V * .012;
+      if (!real) { big.style.transform = `translate(${gx}px,${gy}px)`; bigMarks.setAttribute('transform', `rotate(${roll * 57.3} ${at[0]} ${at[1]})`); if (p === 1) big.style.display = 'none'; }
+      host.style.clipPath = p === 1 ? 'none' : tall ? `inset(0 0 ${Math.max(0, V - gy)}px 0)` : `inset(0 ${Math.max(0, W - gx)}px 0 0)`;
       const t = Math.max(0, ms - START), s = clamp(t / DOWN), late = Math.max(0, t - DOWN) / 1000;
       const push = late ? -speed / 9 * .3 * Math.exp(-7 * late) * Math.sin(9 * late) : 0; // he slides back a step, and leans in again
       const x = s < 1 ? top[0] + (restX - top[0]) * s ** 1.7 : restX + push, floor = s < 1 ? ride(x) : restY, step = Math.min(dt, .05);
@@ -258,7 +272,10 @@ void main() {
       if (next >= floor || s === 1 && late > .12) { const hit = vy - (floor - y) / (step || 1); if (air > .07 && left > 0) chip(x, floor + r, 4); if (s < 1 && hit > H * .5 && air > .07) { vy = -hit * .22; } else vy = Math.max(0, (floor - y) / (step || 1)); y = floor; air = 0; } else { y = next; air += step; }
       if (s === 1 && left !== 2) { left = 2; chip(restX - r * .8, restY + r * .7, 5); } else if (s > 0 && !left) left = 1;
       stone.style.transform = `translate(${x - restX}px,${y - restY}px)`; body.style.transform = `translateX(${push / k}px)`; turn((x - restX) / r * 57.3);
-      if (real) real.draw([[box[1].left + x, box[1].top + y, r, (x - restX) / r, (p === 1 || box[1].left + x < gx) && 1 - ease(clamp((late - .3) / .3))], ...(p < 1 ? [[gx, innerHeight / 2 - Math.abs(Math.sin(gx / R * 4.2)) * H * .012, R, gx / R]] : [])]);
+      if (real) {
+        const settle = ease(clamp((late - .18) / .2)), sx = box[1].left + x, sy = box[1].top + y; stone.style.opacity = +(late > .38);
+        real.draw([{ x: sx, y: sy, r, spin: (x - restX) / r, tumble: .5, round: settle, show: (p === 1 || (tall ? sy < gy : sx < gx)) && 1 - ease(clamp((late - .38) / .22)) }, ...(p < 1 ? [{ x: gx, y: gy, r: R, spin: tall ? .25 : roll, tumble: tall ? roll : .5, shadow: 1 }] : [])]);
+      }
       if (late < .62) return false;
       stone.style.transform = body.style.transform = ''; turn(0); return true;
     });
@@ -332,7 +349,7 @@ void main() {
         if (engine && main) fresh[a.href] = { ...fresh[a.href], load: [[new URL(main[1], a.href)], [new URL(main[2], a.href)], [`https://www.gstatic.com/flutter-canvaskit/${engine[1]}/skwasm.wasm`, true]] };
       }).catch(() => {});
       if (wood) new Image().src = wood;
-      if (src) { skin(); picture(src).catch(() => { delete pictures[src]; }); }
+      if (src) picture(src).catch(() => { delete pictures[src]; });
     };
     if ('IntersectionObserver' in window) new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { o.disconnect(); soon(); } }).observe(a); else soon();
   });
