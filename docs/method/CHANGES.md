@@ -2,6 +2,10 @@
 
 Newest first. The bold part is the entry's id: keep it exactly when copying.
 
+- **2026-12-25, Dingo Digital, 1** Starter: a new site feels like an app from the start
+  (opens inside the installed Dingo Digital app, first picture, a common way in
+  from the front page), the planner is prepared by `planner/make.mjs`, and
+  server storage comes only once it's clear the site gains from it (START).
 - **2026-12-23, Dingo Digital, 6** Lesson from Sisyphus: your own service worker
   next to Flutter's (LESSONS).
 - **2026-12-23, Dingo Digital, 5** `spar/`: a skill (`/spar`) in which opposed

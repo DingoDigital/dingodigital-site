@@ -67,7 +67,7 @@ h3{font-size:19px;line-height:1.3}
 const $=s=>document.querySelector(s);
 const h=(tag,p={},...kids)=>{const e=document.createElement(tag);for(const k in p){if(p[k]==null||p[k]===false)continue;if(k==='text')e.textContent=p[k];else e.setAttribute(k,p[k]===true?'':p[k]);}e.append(...kids.flat().filter(x=>x!=null&&x!==false));return e;};
 const web=u=>typeof u==='string'&&u.startsWith('https://')?u:null;
-const icon=k=>h('img',{src:'icons/'+(/^[a-z-]+$/.test(k)?k:'site')+'.png',alt:'',width:72,height:72});
+const icon=a=>h('img',{src:/^data:image\/png;base64,/.test(a.icon)?a.icon:'icons/'+(/^[a-z-]+$/.test(a.id)?a.id:'site')+'.png',alt:'',width:72,height:72});
 const plural=(n,one,many)=>n+' '+(n===1?one:many);
 const counts=c=>!c?[]:[c.try&&c.try+' to try',c.questions&&plural(c.questions,'question','questions'),c.bugs&&plural(c.bugs,'open bug','open bugs'),c.go&&c.go+' marked go'].filter(Boolean);
 const day=t=>{const d=new Date(t);return isNaN(d)?'':d.toLocaleString([],{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});};
@@ -76,7 +76,7 @@ let apps=[],embed=null;const views=new Map();
 function facts(a){
   const row=(t,...d)=>d.length&&d[0]!=null&&h('div',{},h('dt',{text:t}),h('dd',{},...d));
   const n=counts(a.counts);
-  return [h('div',{class:'top'},icon(a.id),h('div',{},h('h2',{text:a.name}),h('p',{text:a.what||''}))),
+  return [h('div',{class:'top'},icon(a),h('div',{},h('h2',{text:a.name}),h('p',{text:a.what||''}))),
     h('dl',{},row('Version',a.version||null),row('Who has it',a.released||null),row('Not released yet',a.next||null),
       (a.links||[]).length>0&&row('Links',...a.links.filter(l=>web(l.url)).map(l=>h('a',{href:l.url,target:'_blank',rel:'noopener'},l.label+' ',l.ok===true?h('small',{class:'ok',text:'works'}):l.note?h('small',{text:l.note}):''))),
       row('On the planner',n.length?n.join(', '):null),
@@ -86,7 +86,7 @@ function facts(a){
 }
 function wait(a,w,go){
   const u=go?'#'+a.id:web(w.url),t=h('span',{},h('b',{text:w.t}),w.note&&h('span',{text:w.note}));
-  return h('li',{},u?h('a',go?{href:u}:{href:u,target:'_blank',rel:'noopener'},icon(a.id),t):h('div',{},icon(a.id),t));
+  return h('li',{},u?h('a',go?{href:u}:{href:u,target:'_blank',rel:'noopener'},icon(a),t):h('div',{},icon(a),t));
 }
 function view(a){
   let v=views.get(a.id);
@@ -116,7 +116,7 @@ function draw(){
   $('#checked').textContent=at?'Checked '+day(at):'';
   const w=apps.flatMap(a=>(a.waits||[]).map(x=>wait(a,x,true)));
   $('#waits').replaceChildren(...(w.length?w:[h('li',{},h('p',{class:'msg',text:'Nothing right now.'}))]));
-  $('#apps').replaceChildren(...apps.map(a=>h('li',{},h('a',{href:'#'+a.id},icon(a.id),h('b',{text:a.name}),h('i',{text:a.short||a.what||''}),h('em',{text:counts(a.counts).join(', ')})))));
+  $('#apps').replaceChildren(...apps.map(a=>h('li',{},h('a',{href:'#'+a.id},icon(a),h('b',{text:a.name}),h('i',{text:a.short||a.what||''}),h('em',{text:counts(a.counts).join(', ')})))));
   for(const[k,v]of views)if(!apps.some(a=>a.id===k)){v.handle?.remove?.();v.el.remove();views.delete(k);}
   apps.forEach(view);route();
 }

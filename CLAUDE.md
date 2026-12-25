@@ -40,6 +40,7 @@ hub decides how repos, notes and context files are laid out, and says so.
   their code, and their CLAUDE.md wins for their project.
 - New repos are made in the **DingoDigital** GitHub organization (Luca,
   2026-12-22). The older apps are still under Delectible.
+- Luca asks for a new project: `docs/NEW_PROJECT.md`.
 - New project, new address, session replaced: update `docs/projects.json`
   (and `docs/method/PEERS`, and the front page if it's for everyone).
 - Documentation changes (method, notes, project list) go straight on `main`
