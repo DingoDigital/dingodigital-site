@@ -31,6 +31,10 @@ fs.writeFileSync(path.join(out, 'worker.js'), `${imports}${server ? "import {api
 const always = {'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin', 'X-Project': ${JSON.stringify(project.id)}, 'X-Build': ${JSON.stringify(build)}${project.public ? '' : ", 'X-Robots-Tag': 'noindex, nofollow'"}${site.endsWith('web') ? ", 'Cross-Origin-Opener-Policy': 'same-origin', 'Cross-Origin-Embedder-Policy': 'credentialless'" : ", 'X-Frame-Options': 'DENY'"}};
 export default {
   async fetch(request, env, ctx) {
+    ${project.isolate ? `// \`isolate\` in project.json: apps shown in a frame here get shared memory (Flutter's second drawing thread).
+    // Chromium only (it sends Sec-CH-UA). Each framed app must send COEP credentialless and CORP first, or it won't open.
+    always.Vary = 'Sec-CH-UA';
+    const headers0 = request.headers.has('Sec-CH-UA') ? {'Cross-Origin-Opener-Policy': 'same-origin', 'Cross-Origin-Embedder-Policy': 'credentialless'} : {};` : 'const headers0 = {};'}
     const url = new URL(request.url), {pathname} = url;
     if (${JSON.stringify(project.also ?? [])}.includes(url.hostname)) { url.hostname = ${JSON.stringify(project.site)}; url.protocol = 'https:'; url.port = ''; return Response.redirect(url.href, 301); }
     ${server ? "if (pathname.startsWith('/api/')) return api(request, env, ctx);" : ''}
@@ -39,7 +43,7 @@ export default {
     // An address without a file ending is a page of the app itself.
     const hit = files[name] ?? (name.split('/').pop().includes('.') ? undefined : files['/index.html']);
     if (!hit) return new Response('Not found', {status: 404, headers: always});
-    const [body, type, hash] = hit, headers = {...always, 'Content-Type': type, ETag: 'W/"' + hash + '"', 'Cache-Control': /-[\\w-]{8,}\\.\\w+$/.test(name) && name.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache'};
+    const [body, type, hash] = hit, headers = {...always, ...headers0, 'Content-Type': type, ETag: 'W/"' + hash + '"', 'Cache-Control': /-[\\w-]{8,}\\.\\w+$/.test(name) && name.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache'};
     if ((request.headers.get('If-None-Match') ?? '').includes(hash)) return new Response(null, {status: 304, headers});
     return new Response(request.method === 'HEAD' ? null : body, {headers: {...headers, 'Content-Encoding': 'br'}, encodeBody: 'manual'});
   },
