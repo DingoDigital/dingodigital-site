@@ -5,7 +5,8 @@ the same for every project; only `<title>`, the search description and the
 data differ.
 
 ## Make one
-Publish a copy of `page.html` (own `<title>`) with
+`node docs/method/planner/make.mjs` in the project does the preparing and prints
+the calls. What it stands for: publish a copy of `page.html` (own `<title>`) with
 `capabilities: {"db":{},"user":{},"assets":{},"dictation":{}}`, icon
 `checklist`. Then write `meta/config`:
 `{name, areas:[…], devices:[…], groups:[{key,name,blurb}…],

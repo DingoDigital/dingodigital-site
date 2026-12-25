@@ -20,6 +20,7 @@ page; the facts are in its store, never in this repo.
 - `counts`: `{try, questions, bugs, go}`.
 - `waits`: `[{t, note, url}]`: only what nobody but Luca can do and that isn't
   already a question or a phone check on that app's planner.
+- `icon`: a new project's own, as a small PNG in the text (`planner/make.mjs` makes it).
 - `checkedAt`: UTC time.
 
 Counts are only as true as `checkedAt`. Only checked facts. "Not known" is left out, not guessed.
