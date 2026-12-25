@@ -8,10 +8,11 @@
    That session builds, makes the planner, goes live, and fills in its own tab on the hub page.
 3. **When it reports back:** check the address, then `docs/projects.json` and
    `docs/method/PEERS`.
-4. **Front page**, if it's for everyone: `"front": {"id": "night-garden", "line": "One line.",
+4. **Front page:** ask Luca each time (Luca, 2026-12-25); "take it live" means the project's
+   own address only. After a yes: `"front": {"id": "night-garden", "line": "One line.",
    "button": "Open Night Garden"}` on its line in `docs/projects.json`, then
    `node tool/arrivals.mjs`, `python3 tool/build.py`, look (`node tool/way.cjs night-garden`),
-   `node tool/arrivals.mjs --seen`, and go live on Luca's word.
+   `node tool/arrivals.mjs --seen`, and go live.
    It gets the common way in (`bloom` in `public/go.js`).
 
 Not yet done from start to end with a real project (2026-12-25): fix here what turns out different.

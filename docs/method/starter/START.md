@@ -7,7 +7,8 @@ organization) and an idea:
 > DingoDigital/dingodigital-site: **name**.
 > **What it is, who it's for, how it should feel.** Take it live.
 
-"Take it live" covers the first version only; later ones wait for "push".
+"Take it live" covers the first version only, at its own address; later ones wait
+for "push", and a place on the front page is asked each time.
 Claude then does all of this without stopping. Ask only what would waste the
 work if guessed wrong, all in one go, before starting.
 
@@ -35,8 +36,8 @@ work if guessed wrong, all in one go, before starting.
    `LIVE=https://…`, and open the address.
 9. **Tell him** the address, what it does, what he should try first, and what
    wasn't tested. Give it its tab on the hub page (`make.mjs`, last step), and
-   tell the hub's session, which adds it to `PEERS`, the project list and, if
-   it's for everyone, the front page.
+   tell the hub's session, which adds it to `PEERS`, the project list and asks
+   Luca about the front page.
 
 ## Feels like an app, from the start
 Already in: installs as an app, opens inside the installed Dingo Digital app
