@@ -134,6 +134,9 @@ APPS = [
   ('roadie', 'Roadie', 'A music player for car screens, with big buttons. It plays the music files you already have.',
    [('Get it for Android', '/api/get/roadie')]),
 ]
+# New projects, from their line in docs/projects.json: "front": {"id", "line", "button"}. Their icon: tool/arrivals.mjs.
+APPS += [(p['front']['id'], html.escape(p['name']), html.escape(p['front']['line']), [(html.escape(p['front']['button']), f"https://{p['sites'][0]}/")])
+         for p in json.loads((ROOT / 'docs/projects.json').read_text()) if 'front' in p]
 more = lambda ls: '<span>' + ''.join(f'<a href="{u}">{l}</a>' for l, u in ls) + '</span>' if ls else ''
 # The way into an app, for links to its own page only (public/go.js).
 WAYS = {a['look']['url']: {k: v for k, v in a['look'].items() if k != 'url'} for a in json.loads((ROOT / 'tool/arrivals.json').read_text()).values()}

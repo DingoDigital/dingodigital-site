@@ -52,6 +52,15 @@ const APPS = {
     return [{way: 'march', url, color: day, night, picture: '/chess-opening.html', flutter: opens(at), inside: inside(at)}, own];
   },
 };
+// Projects from the starter with `front` in docs/projects.json: the common way in (`bloom`), read from their page. Their icon comes along.
+for (const {front, sites} of JSON.parse(fs.readFileSync(path.join(import.meta.dirname, '../docs/projects.json'), 'utf8')).filter(p => p.front)) APPS[front.id] ??= () => {
+  // LOCAL=http://localhost:8125/ tries one that isn't live yet.
+  const url = `https://${sites[0]}/`, at = process.env.LOCAL ?? url, page = get(at), own = [...page.matchAll(/<!-- FIRST-FRAME[\s\S]*?-->\s*([\s\S]*?)\s*<!-- \/FIRST-FRAME -->/g)].map(m => m[1]).join('\n');
+  if (/<script|<iframe|\son\w+=|javascript:|https?:/i.test(own) || !own.includes('id="ff"')) throw new Error('its first picture has a script or an outside address in it, or is gone');
+  fs.writeFileSync(path.join(import.meta.dirname, `../public/${front.id}-opening.html`), own + '\n');
+  fs.writeFileSync(path.join(import.meta.dirname, `../public/img/${front.id}.png`), execFileSync('curl', ['-sfL', '-m', '20', at + 'icon-192.png']));
+  return [{way: 'bloom', url, color: find(page, /name="theme-color" content="(#\w{6})"/, 'its colour'), picture: `/${front.id}-opening.html`, flutter: /flutter_bootstrap/.test(page) && opens(at), inside: inside(at)}, own];
+};
 const out = {...old}; let news = 0;
 for (const [id, read] of Object.entries(APPS)) {
   try {

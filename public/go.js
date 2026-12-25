@@ -262,13 +262,19 @@ void main() {
     });
   }
 
+  // An app's own first picture (between its FIRST-FRAME marks), lying where the app will open: below the camera when we're installed.
+  function stage(own, color) {
+    const host = add('div', 'z-index:99'), root = host.attachShadow({ mode: 'open' }), W = innerWidth, drop = installed() ? 'env(safe-area-inset-top)' : 0;
+    root.innerHTML = `<div style="position:absolute;inset:0;background:${color}"></div><div class="sky" style="position:absolute;inset:0;top:${drop};overflow:hidden">${own}</div>`;
+    const sky = root.querySelector('.sky'), H = sky.clientHeight;
+    root.querySelectorAll('style').forEach((e) => { e.textContent = e.textContent.replace(/([\d.]+)d?vh\b/g, (_, n) => n * H / 100 + 'px').replace(/([\d.]+)vmin\b/g, (_, n) => n * Math.min(W, H) / 100 + 'px').replace(/env\([\w-]+(?:, *(\w+))?\)/g, (all) => (drop ? '0px' : all)).replaceAll(':root', ':host').replace(/html(,body)?(?=\{)/g, '.sky') + '#ff{position:absolute!important;z-index:0!important}'; });
+    return { host, root, sky, H, ff: root.querySelector('#ff') };
+  }
+
   // Pawn Takes King: the pawn jumps out of the button and takes its way up the diagonals; board tiles spring up round it, cover the page and
   // fall away again; the king comes down beside it. Ends on the app's own first picture (public/chess-opening.html).
   async function march({ color, picture: src }, at) {
-    const own = await picture(src), host = add('div', 'z-index:99;visibility:hidden'), root = host.attachShadow({ mode: 'open' }), W = innerWidth, V = innerHeight, drop = installed() ? 'env(safe-area-inset-top)' : 0;
-    root.innerHTML = `<div style="position:absolute;inset:0;background:${color}"></div><div class="sky" style="position:absolute;inset:0;top:${drop};overflow:hidden">${own}</div>`;
-    const sky = root.querySelector('.sky'), H = sky.clientHeight, ff = root.querySelector('#ff');
-    root.querySelectorAll('style').forEach((e) => { e.textContent = e.textContent.replace(/([\d.]+)d?vh\b/g, (_, n) => n * H / 100 + 'px').replace(/env\([\w-]+(?:, *(\w+))?\)/g, (all) => (drop ? '0px' : all)).replaceAll(':root', ':host').replace(/html(,body)?(?=\{)/g, '.sky') + '#ff{position:absolute!important;z-index:0!important}'; });
+    const { host, root, sky, H, ff } = stage(await picture(src), color), W = innerWidth, V = innerHeight; host.style.visibility = 'hidden';
     const scene = root.querySelector('.ff-scene'), word = root.querySelector('.ff-word'), NS = 'http://www.w3.org/2000/svg', K = scene.getBoundingClientRect(), unit = K.width / 400;
     // A piece in its own group, moved by where its foot is. `pose` takes the foot's place, its size and squash, and a lean.
     const piece = (cls) => { const g = scene.querySelector(cls), b = g.getBBox(), x = b.x + b.width / 2 - 6, y = b.y + b.height - 10, box = document.createElementNS(NS, 'g'); g.before(box); box.append(g); return { x, y, h: b.height, box, pose: (px, py, size = 1, sq = 0, lean = 0) => box.setAttribute('transform', `translate(${px} ${py}) rotate(${lean}) scale(${size * (1 + sq)} ${size * (1 - sq)}) translate(${-x} ${-y})`) }; };
@@ -325,7 +331,32 @@ void main() {
     });
   }
 
-  const WAYS = { goop, print, ticket, boulder, march };
+  // Any project from our starter, until it has a way of its own: its colour opens from your finger in three rings, its mark jumps out of
+  // the icon and lands where the app's first picture has it. A first picture without a mark (.ff-mark) just opens.
+  async function bloom({ color, picture: src }, at, a) {
+    const own = await picture(src), W = innerWidth, V = innerHeight, tint = (n) => `color-mix(in srgb, ${color} ${n}%, #fff)`, rings = [55, 78].map((n) => add('div', `z-index:99;clip-path:circle(0);background:${tint(n)}`));
+    const { host, sky } = stage(own, color), mark = sky.querySelector('.ff-mark'), pic = a.closest('li').querySelector('img').getBoundingClientRect(); host.style.clipPath = 'circle(0)';
+    const far = Math.hypot(Math.max(at.x, W - at.x), Math.max(at.y, V - at.y)) + 20, JUMP = 90, LAND = 720, END = 1250, home = mark?.getBoundingClientRect(); let ms = 0, wave, flyer;
+    if (mark) {
+      wave = document.createElement('div'); wave.style.cssText = `position:absolute;left:${home.left + home.width / 2 - 50}px;top:${home.top + home.height / 2 - 50}px;width:100px;height:100px;border-radius:50%;background:${tint(78)};opacity:0`; sky.before(wave);
+      flyer = add('div', `z-index:100;inset:auto;left:${home.left}px;top:${home.top}px;width:${home.width}px;height:${home.height}px;opacity:0`); const m = mark.cloneNode(true); m.style.cssText = 'width:100%;height:100%;display:block'; flyer.append(m); mark.style.visibility = 'hidden';
+      sky.style.background = sky.querySelector('#ff').style.background = 'none'; // the wave runs behind it
+    }
+    return frames((dt) => {
+      ms += Math.min(dt, .05) * 1000;
+      [...rings, host].forEach((e, i) => { const t = clamp((ms - i * 95) / 640); e.style.clipPath = `circle(${far * t * t * (2.2 - 1.2 * t)}px at ${at.x}px ${at.y}px)`; });
+      if (mark) {
+        const t = clamp((ms - JUMP) / (LAND - JUMP)), go = ease(t), s = pic.width * .62 / home.width, size = s + (1 - s) * go, since = ms - LAND, shake = since > 0 ? Math.exp(-since / 110) * Math.sin(since / 42) * .16 : 0;
+        const x = (pic.left + pic.width / 2 - home.left - home.width / 2) * (1 - go), y = (pic.top + pic.height / 2 - home.top - home.height / 2) * (1 - go) - Math.sin(t * Math.PI) * Math.min(90, V * .14);
+        flyer.style.opacity = clamp((ms - JUMP) / 70); flyer.style.transform = `translate(${x}px,${y}px) rotate(${Math.sin(t * Math.PI) * (x > 0 ? 10 : -10)}deg) scale(${size * (1 + shake)},${size * (1 - shake)})`;
+        const w = clamp(since / 420); wave.style.opacity = since > 0 ? (1 - w) * .8 : 0; wave.style.transform = `scale(${1 + (1 - (1 - w) ** 3) * home.width / 26})`;
+      }
+      if (ms < END) return false;
+      if (mark) { mark.style.visibility = ''; sky.style.background = sky.querySelector('#ff').style.background = ''; flyer.remove(); wave.remove(); } rings.forEach((e) => e.remove()); host.style.clipPath = ''; return true;
+    });
+  }
+
+  const WAYS = { goop, print, ticket, boulder, march, bloom };
 
   // Installed as an app, Chrome shows its bar as soon as you leave this address. So there the other app opens inside this window.
   // Only for apps whose site allows it (`inside`: its frame-ancestors header names us). Back closes it again.
