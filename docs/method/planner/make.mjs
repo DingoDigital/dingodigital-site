@@ -26,7 +26,7 @@ console.log(`${name} planner, in build/planner/.
 1. publish_files: index.html from build/planner/index.html, title "${name} planner", icon "checklist".
 2. declare_capabilities: {"db":{},"user":{},"assets":{},"dictation":{},"mcp":{"servers":[{"server":"Claude Code Remote","tools":["fire_trigger"]}]}}
 3. create_trigger for the Send button: no cron and no time (it only runs when tapped), into this session, name "Planner: send to ${name}",
-   prompt: "The Send button on the ${name} planner (<its link>) was tapped. The line that follows says what was sent. Read docs/method/planner/README.md, 'When Send wakes you', then do it."
+   prompt: "The Send button on the ${name} planner (<its link>) was tapped. What was sent is in its database, meta/sent, field text (it lands a second or two later). Read docs/method/planner/README.md, 'When Send wakes you', then do it."
    Its id goes in \`send\` in steps.json. db_write on it: \`planner\` in steps.json, plus an items/ doc for each thing left out of the first version.
 4. The planner’s link goes in CLAUDE.md.${hub ? `
 5. Once the site is live: db_write \`hub\` in steps.json to the hub page (slug 8c47e07f-abb0-4a0e-b792-8def0a10bcd8), blanks filled in. That gives it a tab there, planner included.` : ''}`);

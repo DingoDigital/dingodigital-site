@@ -40,7 +40,9 @@ is "next": its questions are the ones shown under For you.
 
 ## When Send wakes you
 Luca tapped Send on the page: it runs a scheduled task that only does this.
-1. Set `meta/sent.startedAt` (now), so the page says you started.
+1. Read `meta/sent`: `text` is what went (the task's own message doesn't carry
+   it, and it lands a second or two later). Set its `startedAt` (now), so the
+   page says you started.
 2. Do the round below, then fix the open bugs, then build what's Go. The text
    lists it; the planner is what counts.
 3. "Show me before pushing": build, show, wait. "Push when it's ready": Luca
