@@ -2,6 +2,10 @@
 
 Newest first. The bold part is the entry's id: keep it exactly when copying.
 
+- **2026-12-29, Dingo Digital, 1** The planner (Luca asked): open bugs are fixed
+  before a push, with one reminder (METHOD, `planner/README.md`). A Send button
+  wakes the project's session; tabs are For you, For Claude, Ideas, Bugs, Done;
+  news goes once seen; each project has its own look (`planner/themes/`).
 - **2026-12-25, Dingo Digital, 1** Starter: a new site feels like an app from the start
   (opens inside the installed Dingo Digital app, first picture, a common way in
   from the front page), the planner is prepared by `planner/make.mjs`, and
