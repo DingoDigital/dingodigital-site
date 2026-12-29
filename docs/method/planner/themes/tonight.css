@@ -1,6 +1,6 @@
 /* TONIGHT: night, velvet and the bulb */
 @import url('https://fonts.googleapis.com/css2?family=Rakkas&family=Familjen+Grotesk:wght@400;500;600;700&display=swap');
-:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#1b1130;--card:#2d1f4d;--sunk:#150c26;--ink:#fff1d9;--soft:#bfb0da;--line:#4d3b78;--pen:#ffb938;--pen-bg:#4a3560;--mark:#ff93a4;--mark-bg:#4c2546;--ok:#a5dcae;--ok-bg:#263c42;--warn:#ffcf73;--warn-bg:#45304a;--btn:#ffb938;--btn-ink:#24123f;}
+:root:not(#any){color-scheme:dark;--bg:#1b1130;--card:#2d1f4d;--sunk:#150c26;--ink:#fff1d9;--soft:#bfb0da;--line:#4d3b78;--pen:#ffb938;--pen-bg:#4a3560;--mark:#ff93a4;--mark-bg:#4c2546;--ok:#a5dcae;--ok-bg:#263c42;--warn:#ffcf73;--warn-bg:#45304a;--btn:#ffb938;--btn-ink:#24123f;}
 :root{--head:Rakkas,serif}
 body{font-family:"Familjen Grotesk",system-ui,sans-serif}
 .top h1{font-size:27px;font-weight:400;color:#ffb938}.head,.sec>h2{font-weight:400;font-size:23px}

@@ -35,16 +35,17 @@ async function forYou(ctx,open){const at='2026-12-01T00:00:00Z';seed();store.ite
  await p.click('text=pick for all 2');await W(500);ok('all picks',store.asks.q.answer==='Soft'&&store.asks.q2.answer==='Left');
  await p.click('#list button:text-is("Not right")');await W(400);ok('not right goes to Claude',store.items.c.status==='go'&&store.items.c.who==='claude'&&await p.isVisible('#sheet'));await p.click('.done');
  await W(1800);ok('news stays while you read',(await L()).includes('News from Claude')&&!store.items.b.seenAt);await p.click('#tabs >> text=Ideas');await W(400);ok('news seen',!!store.items.b.seenAt);await p.click('#tabs >> text=For you');await W(150);ok('news gone',!(await L()).includes('News from Claude'),await L());
+ for(const k of['a','b'])Object.assign(store.items[k],{claudeAt:'2030-01-01T00:00:00Z',claudeNote:'More'});store.items.a.status='idea';await push('items');await W(200);await p.click('text=Got it, all 2');await W(500);ok('all news cleared at once',!!store.items.a.seenAt&&store.items.a.seenAt!==undefined);
  pages.delete(p);await p.close();}
 /* Every theme: contrast of the pairs that carry text, and pictures. */
-async function themes(br){const dir='themes/';for(const f of fs.readdirSync(dir)){for(const scheme of['light','dark']){seed();store.items.b.claudeAt='2026-12-01T00:00:00Z';
+async function themes(br){const dir='themes/';for(const f of fs.readdirSync(dir)){const both=/prefers-color-scheme/.test(fs.readFileSync(dir+f,'utf8')),bg=[];for(const scheme of['light','dark']){seed();store.items.b.claudeAt='2026-12-01T00:00:00Z';
  const c=await br.newContext({viewport:{width:390,height:800},colorScheme:scheme});await c.route('https://x.test/**',r=>r.fulfill({contentType:'text/html',body:wrap.replace(/<style id="theme">.*?<\/style>/s,()=>'<style id="theme">'+fs.readFileSync(dir+f,'utf8')+'</style>')}));
  await c.exposeFunction('__get',c=>store[c]);await c.exposeFunction('__w',async()=>null);await c.exposeFunction('__fire',fire);await c.addInitScript(init);const p=await c.newPage();await p.goto('https://x.test/');await p.waitForTimeout(700);
  const low=await p.evaluate(()=>{const lum=x=>{const n=parseInt(x.slice(1),16);return[16,8,0].map(s=>(n>>s&255)/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0)},out=[];
   for(const el of[document.body,document.querySelector('header')]){const g=getComputedStyle(el),v=k=>g.getPropertyValue('--'+k).trim();for(const[a,b]of el.tagName==='HEADER'?[['ink','bg'],['soft','bg'],['mark','bg'],['ok','bg'],['warn','bg']]:[['ink','bg'],['ink','card'],['soft','bg'],['soft','card'],['pen','card'],['pen','pen-bg'],['mark','card'],['ok','card'],['ok','bg'],['warn','warn-bg'],['ink','ok-bg'],['btn-ink','btn']]){
    const h=x=>x.length===4?'#'+[...x.slice(1)].map(c=>c+c).join(''):x,[x,y]=[lum(h(v(a))),lum(h(v(b)))].sort((m,n)=>n-m),r=(x+.05)/(y+.05);if(!(r>=4.5))out.push(el.tagName+' '+a+'/'+b+' '+r.toFixed(2));}}
   if(document.documentElement.scrollWidth>innerWidth)out.push('too wide');return out;});
- ok('theme '+f+' '+scheme,!low.length,low);await p.screenshot({path:(process.env.SHOTS||'/tmp')+'/t-'+f.replace('.css','')+'-'+scheme+'.png'});await c.close();}}}
+ ok('theme '+f+' '+scheme,!low.length,low);await p.screenshot({path:(process.env.SHOTS||'/tmp')+'/t-'+f.replace('.css','')+'-'+scheme+'.png'});bg.push(await p.evaluate(()=>getComputedStyle(document.body).backgroundColor));await c.close();}ok('its own colours day and night '+f,(bg[0]===bg[1])!==both,bg);}}
 (async()=>{const br=await chromium.launch();let fail=0;ok=(n,c,x)=>{console.log(c?'ok  ':'FAIL',n,c?'':JSON.stringify(x));if(!c)fail++;};
  if(process.argv[2]==='themes'){await themes(br);await br.close();return console.log('fails',fail);}
  const ctx=await br.newContext({viewport:{width:390,height:800},hasTouch:true,isMobile:true,deviceScaleFactor:2});
