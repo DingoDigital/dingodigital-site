@@ -24,7 +24,7 @@ const hub = project.id && {op: 'set', path: 'apps/' + project.id, data: {order: 
 fs.writeFileSync(path.join(out, 'steps.json'), JSON.stringify({planner, hub}, null, 1));
 console.log(`${name} planner, in build/planner/.
 1. publish_files: index.html from build/planner/index.html, title "${name} planner", icon "checklist".
-2. declare_capabilities: {"db":{},"user":{},"assets":{},"dictation":{},"mcp":{"servers":[{"server":"Claude Code Remote","tools":["fire_trigger"]}]}}
+2. declare_capabilities: {"db":{},"user":{},"assets":{},"dictation":{},"mcp":{"servers":[{"server":"Claude Code Remote","tools":["update_trigger"]}]}}
 3. create_trigger for the Send button: no cron and no time (it only runs when tapped), into this session, name "Planner: send to ${name}",
    prompt: "The Send button on the ${name} planner (<its link>) was tapped. What was sent is in its database, meta/sent, field text (it lands a second or two later). Read docs/method/planner/README.md, 'When Send wakes you', then do it."
    Its id goes in \`send\` in steps.json. db_write on it: \`planner\` in steps.json, plus an items/ doc for each thing left out of the first version.

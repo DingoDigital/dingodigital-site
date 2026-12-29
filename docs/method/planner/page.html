@@ -425,13 +425,15 @@ function sendText(p=toSend()){const b=view('meta','batch')||{},x=[];
   const read=[p.answers.length&&plural(p.answers.length,'answer'),p.says.length&&plural(p.says.length,'message'),p.notes.length&&plural(p.notes.length,'note')].filter(Boolean);if(read.length)x.push('To read: '+read.join(', ')+'.');
   if(p.build.length||p.bugs.length)x.push((b.after||'Show me first')==='Show me first'?'Show me before pushing.':'Push when it’s ready.');
   return'Carry out the planner. '+x.join(' ')+(b.note?' '+b.note:'');}
+// The task is timed for the next whole minute, not fired: fired from a page it opens a new, empty session instead of the project's own.
+async function wake(id){for(const wait of[15e3,75e3])try{return await mcp.callTool('Claude Code Remote','update_trigger',{trigger_id:id,enabled:true,run_once_at:new Date(Math.ceil((Date.now()+wait)/6e4)*6e4).toISOString().slice(0,19)+'Z'});}catch(e){if(wait>2e4||e?.code!=='tool_error')throw e;}}
 async function send(){if(sending||ro)return;const p=toSend(),old=view('meta','sent')?.text,text=!p.fresh&&old||sendText(p);sending=true;paint();
   try{flushAll();for(let i=0;i<40&&outbox.size;i++)await new Promise(y=>setTimeout(y,200));
     if(outbox.size)return toast('Your last changes aren’t saved yet. Try again in a moment.');
     if(!mcp||!CFG.send)return toast('This page can’t reach Claude here.',copyText,'Copy instead');
-    try{await mcp.callTool('Claude Code Remote','fire_trigger',{trigger_id:CFG.send,text});}
+    try{await wake(CFG.send);}
     catch(e){console.warn('send',e?.code);return toast('That didn’t reach Claude.',copyText,'Copy instead');}
-    markSent(p,text);toast('Sent. Claude is starting.');
+    markSent(p,text);toast('Sent. Claude starts within two minutes.');
   }finally{sending=false;paint();}}
 const markSent=(p,text)=>edit('meta','sent',{at:now(),ids:[...p.build,...p.bugs,...p.notes].map(i=>i.id),text,startedAt:null},{soon:true,create:!server.meta.has('sent')})||edit('meta','batch',{after:null,note:null},{soon:true,create:!server.meta.has('batch')});
 async function copyText(){const p=toSend(),t=sendText(p);let ok=false;try{await navigator.clipboard.writeText(t);ok=true;}

@@ -2,6 +2,9 @@
 
 Newest first. The bold part is the entry's id: keep it exactly when copying.
 
+- **2026-12-29, Dingo Digital, 2** Send sets the project's scheduled task to the
+  next minute (`update_trigger`). `fire_trigger` from a page opened a new session
+  without the repo. Read `meta/sent` for what was sent.
 - **2026-12-29, Dingo Digital, 1** The planner (Luca asked): open bugs are fixed
   before a push, with one reminder (METHOD, `planner/README.md`). A Send button
   wakes the project's session; tabs are For you, For Claude, Ideas, Bugs, Done;

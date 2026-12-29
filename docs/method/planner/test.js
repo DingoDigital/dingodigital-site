@@ -21,8 +21,8 @@ let ok;
 async function sending(p,bg){const W=ms=>p.waitForTimeout(ms),b='#list button:text-is("Send to Claude")';
  fireErr='tool_error';await p.click(b);await W(500);ok('failed send says so',(await p.textContent('#toast')).includes('Copy instead')&&!store.meta.sent,store.meta.sent);fireErr=null;
  await p.click(b);await p.click(b).catch(()=>{});await W(700);const[s,t,i]=fired[0]||[];
- ok('sent once',fired.length===1&&s==='Claude Code Remote'&&t==='fire_trigger'&&i.trigger_id==='trig_test',fired);
- ok('says what',/Fix first, 1 open bug: Board jumps/.test(i.text)&&/Build: Corkboard/.test(i.text)&&/Show me before pushing\. one build/.test(i.text),i.text);
+ const due=Date.parse(i.run_once_at)-Date.now();ok('sent once',fired.length===1&&s==='Claude Code Remote'&&t==='update_trigger'&&i.trigger_id==='trig_test'&&i.enabled===true,fired);ok('timed for a coming whole minute',due>5e3&&due<8e4&&/:00Z$/.test(i.run_once_at),i);
+ ok('says what',/Fix first, 1 open bug: Board jumps/.test(store.meta.sent?.text)&&/Build: Corkboard/.test(store.meta.sent?.text)&&/Show me before pushing\. one build/.test(store.meta.sent?.text),store.meta.sent?.text);
  ok('sent is kept',store.meta.sent?.ids.includes(bg[0]));ok('push and note are for one send',!store.meta.batch.note&&!store.meta.batch.after,store.meta.batch);await p.screenshot({path:(process.env.SHOTS||'/tmp')+'/ssent.png'});
  ok('nothing left to send',await p.isVisible('#list button:text-is("Send again")')&&!await p.isVisible('#sendb'));
  store.asks.q.answer='Soft';store.asks.q.answeredAt=new Date(Date.now()+1000).toISOString();await push('asks');await W(200);ok('an answer can be sent',(await p.textContent('#list')).includes('1 answer from you')&&await p.isVisible(b));}

@@ -9,7 +9,7 @@ differ. Duel has its own page (`docs/dev/roadmap.md` there) with the same rules.
 `node docs/method/planner/make.mjs` in the project does the preparing and prints
 the calls. What it stands for: publish a copy of `page.html` (own `<title>`) with
 `db`, `user`, `assets`, `dictation` and `mcp` (Claude Code Remote,
-`fire_trigger` only: the Send button), icon `checklist`. Then write
+`update_trigger` only: the Send button), icon `checklist`. Then write
 `meta/config`: `{name, send: <scheduled task id>, since: <now>, areas:[…], devices:[…], groups:[{key,name,blurb}…],
 versions:[newest first, 4 or so]}` (the first is the newest
 build Luca can have in hand, not the one being built: add a release once it's
@@ -39,7 +39,9 @@ is "next": its questions are the ones shown under For you.
 - `meta/sent`: at, ids, text (what went), startedAt (you). `meta/round`: at.
 
 ## When Send wakes you
-Luca tapped Send on the page: it runs a scheduled task that only does this.
+Luca tapped Send on the page: it sets the project's scheduled task (no time of its
+own) to the next whole minute, which wakes the session the task belongs to. Never
+`fire_trigger` from a page: that opens a new session without the repo (tried 2026-12-29).
 1. Read `meta/sent`: `text` is what went (the task's own message doesn't carry
    it, and it lands a second or two later; so look there first, also when that
    message says "no line follows"). Nothing new there: a round, no building. Set its `startedAt` (now), so the
