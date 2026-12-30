@@ -65,6 +65,8 @@ h2 { font-size: 2.6rem; line-height: .9; }
 .links a:not(.go) { padding: 10px 0; }
 .go { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; background: var(--bone); color: var(--plum); text-decoration: none; -webkit-tap-highlight-color: transparent;
   box-shadow: 0 4px 0 color-mix(in srgb, var(--bone) 45%, var(--ground)); }
+.two { display: flex; flex-wrap: wrap; gap: 12px 10px; }
+.two .go { padding: 0 14px; }
 .go:hover { background: #fff; }
 .go:active { transform: translateY(4px); box-shadow: none; }
 @media (max-width: 999px) { .king { --fall: .5; } }
@@ -81,6 +83,8 @@ h2 { font-size: 2.6rem; line-height: .9; }
   .apps p { margin: 0; }
   .links { margin: 0; width: 250px; }
   .go { width: 100%; justify-content: center; }
+  .two { width: 100%; }
+  .two .go { width: auto; flex: 1; padding: 0 8px; }
 }
 
 footer { position: relative; overflow: hidden; margin-top: calc(var(--px) * 1); padding: calc(var(--px) * 9) var(--pad) max(32px, env(safe-area-inset-bottom)); background: linear-gradient(transparent calc(var(--px) * 8), var(--floor) 0); }

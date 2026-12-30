@@ -32,6 +32,7 @@ The front page of Dingo Digital: a pixel dingo, and the apps.
 - Sisyphus and Roadie aren't in a store: their buttons go through
   `server/index.js`, which finds the newest build on GitHub (test:
   `node --test server/index.test.mjs`). Once one is in a store, link that.
+- Ark's buttons use GitHub's own newest-release links; its file names never change.
 - `node tool/deploy.mjs` puts `public/` live as the Cloudflare Worker
   `dingodigital-site`. `www` goes to the main address. No secrets in here: the
   Cloudflare key comes from the machine that runs it.

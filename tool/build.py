@@ -119,6 +119,7 @@ STARS = '<div class="stars" aria-hidden="true">' + ''.join(f'<i class="s{g}{" ro
   [(3,5,1),(17,3,2),(33,6,3),(47,4,1),(58,12,2),(52,30,3),(62,40,1),(69,6,3),(75,24,2),(82,4,1),(88,17,3),(95,9,2),(97,34,1),(56,55,2),(93,52,3)]) + '</div>'
 GAZE = '<svg class="gaze" viewBox="0 0 18 3" shape-rendering="crispEdges" aria-hidden="true"><path fill="#FFF4DF" d="M0 0H4V3H0ZM14 0H18V3H14Z"/><path class="pupils" fill="#E08A32" d="M1 0H3V3H1ZM15 0H17V3H15Z"/></svg>'
 
+ARK = 'https://github.com/DingoDigital/Ark/releases/latest/download/'
 APPS = [
   ('darkroom', 'Darkroom', 'A film camera. Pick a film, shoot, and wait for your photos to develop.',
    [('See Darkroom', 'https://darkroomcamera.app/'), ('Google Play', 'https://play.google.com/store/apps/details?id=com.dingo.darkroom'), ('App Store', 'https://apps.apple.com/us/app/darkroom-a-film-camera/id6826318702')]),
@@ -133,23 +134,28 @@ APPS = [
    [('Start a climb', 'https://sisyphus.dingodigital.app/'), ('Android', '/api/get/sisyphus'), ('iPhone file', '/api/get/sisyphus?ios')]),
   ('roadie', 'Roadie', 'A music player for car screens, with big buttons. It plays the music files you already have.',
    [('Get it for Android', '/api/get/roadie')]),
+  # GitHub's own links to the newest release; Ark never changes these file names. Two buttons: see TWO.
+  ('ark', 'Ark', 'A private home for your study notes. Bring in your JW Library backups, merge them, and write richer notes. Encrypted on your device.',
+   [('For Android', f'{ARK}Ark-Android.apk'), ('For Windows', f'{ARK}Ark-Windows.exe'), ('Windows, without installing', f'{ARK}Ark-Windows-Portable.zip')]),
 ]
+TWO = {'ark': 'https://github.com/DingoDigital/Ark/releases/latest'}  # where its icon goes: a tap on it shouldn't pick a device
 # New projects, from their line in docs/projects.json: "front": {"id", "line", "button"}. Their icon: tool/arrivals.mjs.
 APPS += [(p['front']['id'], html.escape(p['name']), html.escape(p['front']['line']), [(html.escape(p['front']['button']), f"https://{p['sites'][0]}/")])
          for p in json.loads((ROOT / 'docs/projects.json').read_text()) if 'front' in p]
 more = lambda ls: '<span>' + ''.join(f'<a href="{u}">{l}</a>' for l, u in ls) + '</span>' if ls else ''
+buttons = lambda ls: '<div class="two">' + ''.join(f'<a class="go" href="{u}">{l}</a>' for l, u in ls[:2]) + '</div>' + more(ls[2:])
 # The way into an app, for links to its own page only (public/go.js).
 WAYS = {a['look']['url']: {k: v for k, v in a['look'].items() if k != 'url'} for a in json.loads((ROOT / 'tool/arrivals.json').read_text()).values()}
 way = lambda u: f' data-way="{html.escape(json.dumps(WAYS[u]))}"' if u in WAYS else ''
 KING = 'Pawn Takes <span class="king">King</span>'
 apps = ''.join(f'''
       <li>
-        <a class="pic" href="{ls[0][1]}"{way(ls[0][1])} tabindex="-1" aria-hidden="true"><img src="/img/{i}.png" alt="" width="72" height="72"></a>
+        <a class="pic" href="{TWO.get(i, ls[0][1])}"{way(ls[0][1])} tabindex="-1" aria-hidden="true"><img src="/img/{i}.png" alt="" width="72" height="72"></a>
         <h2>{KING if i == 'chess' else n}</h2>
         <p>{t}</p>
-        <div class="links"><a class="go" href="{ls[0][1]}"{way(ls[0][1])}>{ls[0][0]}</a>{more(ls[1:])}</div>
+        <div class="links">{buttons(ls) if i in TWO else f'<a class="go" href="{ls[0][1]}"{way(ls[0][1])}>{ls[0][0]}</a>' + more(ls[1:])}</div>
       </li>''' for i, n, t, ls in APPS)
-ABOUT = 'Apps for photos, card nights, movie nights, chess, focus and the road.'
+ABOUT = 'Apps for photos, card nights, movie nights, chess, study, focus and the road.'
 page = (ROOT / 'tool/page.html').read_text()
 for k, v in {'DINGO': DINGO, 'FAR': FAR, 'NEAR': NEAR, 'FLOOR': FLOOR, 'MOON': MOON, 'STARS': STARS, 'GAZE': GAZE, 'APPS': apps, 'SOON': json.dumps({'prefetch': [{'urls': list(WAYS), 'eagerness': 'moderate'}]}), 'ABOUT': ABOUT}.items(): page = page.replace('{{' + k + '}}', v)
 assert '{{' not in page
