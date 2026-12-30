@@ -2,6 +2,8 @@
 
 Newest first. The bold part is the entry's id: keep it exactly when copying.
 
+- **2026-12-30, Dingo Digital, 1** Lesson: how to get 120 Hz on Android, and where
+  to copy it (LESSONS, Flutter).
 - **2026-12-29, Dingo Digital, 2** Send sets the project's scheduled task to the
   next minute (`update_trigger`). `fire_trigger` from a page opened a new session
   without the repo. Read `meta/sent` for what was sent.
