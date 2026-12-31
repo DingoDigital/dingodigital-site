@@ -2,6 +2,9 @@
 
 Newest first. The bold part is the entry's id: keep it exactly when copying.
 
+- **2026-12-31, Dingo Digital, 1** Planner: one suggested deep dive on every planner,
+  always one, with a prompt to copy (`meta/deepdive`, planner README). The skill reads
+  it when no goal is given, and replaces it at the end.
 - **2026-12-31, Ark, 1** `deep-dive/`: a skill (`/deep-dive`), asked for by Luca. One
   long session on one goal: shapes the goal first, maps everything it touches, then
   passes with other glasses each time, until two in a row find nothing (METHOD).
