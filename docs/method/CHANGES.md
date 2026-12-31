@@ -2,6 +2,11 @@
 
 Newest first. The bold part is the entry's id: keep it exactly when copying.
 
+- **2026-12-31, Ark, 1** `deep-dive/`: a skill (`/deep-dive`), asked for by Luca. One
+  long session on one goal: shapes the goal first, maps everything it touches, then
+  passes with other glasses each time, until two in a row find nothing (METHOD).
+  `catch_up.sh` links it like the others.
+- **2026-12-30, Ark, 2** `planner/themes/ark.css`: Ark's look for its planner.
 - **2026-12-30, Ark, 1** `brainstorm/`: a skill (`/brainstorm`). When Luca says
   "brainstorm" about any Dingo product: ten quick rounds of ideas, sifted, and the
   good ones on that product's planner (METHOD). `catch_up.sh` links it like `spar`.
