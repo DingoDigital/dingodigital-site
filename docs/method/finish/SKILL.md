@@ -15,17 +15,23 @@ Movement: always a film. Big or much-talked-about: step 4 too.
 ## 1. What it has to be
 Before changing anything, take the pictures of now. Write down **Luca's own words** about
 it, also from earlier rounds, and what it has to match: the app's real screen, the page
-before, the page after.
+before, the page after. A vague word ("off", "weird") can't be held against a picture: list
+what you find, mend the clear faults, and tell Luca which one you think it was, not that
+it's solved.
 
 ## 2. The real thing
-The built app or page, with real pictures and texts, in Luca's phone size, started the way
-Luca starts it (installed, from the front page, from a cold start). Not a part by itself,
-not a stand-in, not the code.
+The built app or page, with real pictures and texts, in Luca's phone size (a Pixel 9 Pro:
+412 wide, about 915 high installed, 780 in a browser), started the way Luca starts it
+(installed, from the front page, from a cold start), **with what Luca has in it: used
+before, choices saved**. And once as someone new. Everything the live one shows is there: a
+missing part means a server isn't running. Not a part by itself, not a stand-in, not the
+code.
 
 Film movement **from the screen before to the screen after**. Recording is often too slow to
 show a fault: step it by hand (Flutter: pump frame by frame in a widget test; a web page:
-`document.getAnimations()`, set `currentTime`; or a slowed-down clock), about 12 pictures a
-second, and put them on one sheet.
+`document.getAnimations()`, set `currentTime`; or a slowed-down clock; a cold start:
+Chromium's `Page.startScreencast`), about 12 pictures a second. Put pictures together on one
+sheet, and open one by itself only where something looks wrong.
 
 ## 3. Look, one picture at a time
 Say what you see, not what you meant.
@@ -49,10 +55,13 @@ For something big: a new agent gets only the pictures and Luca's words, not your
 What's odd, what would you do next, where does it look cheap? Check what it says, then mend.
 
 ## 5. Mend, look again
-Until a whole look finds nothing, three times at most. Still wrong after that: the idea is
-wrong, not the details; say so, with what you'd do in its place.
+Mend faults. A change of idea, or of more than a few words, is a question with pictures.
+First check that the new picture shows the new build: old copies get served. Until a whole
+look finds nothing, three times at most. Still wrong after that: the idea is wrong, not the
+details; say so, with what you'd do in its place.
 
 ## 6. Show
 One film or a few pictures, with a line on what's new. Say what can't be seen here (real
-smoothness, sound, touch) and put that in the next try-out. Luca still finds something: put
-that look in step 3, in place of a weaker one, and in `docs/method/BRIEF.md` if it's taste.
+smoothness, sound, touch) and put that in the next try-out. The project's own checks,
+version and changelog as always. Luca still finds something: put that look in step 3, in
+place of a weaker one, and in `docs/method/BRIEF.md` if it's taste.
