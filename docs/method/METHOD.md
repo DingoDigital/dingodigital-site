@@ -28,13 +28,12 @@
   own text alone, and says what a good moment for it is (`cue`).
 - **Suggest:** with each batch, 1 to 3 new ideas that grew out of the work,
   with a recommendation.
-- **Spar:** for an open goal where a wrong pick costs a build, offer `spar`
-  (`spar/SKILL.md`: opposed agents, several rounds) in one line. Never unasked.
-- **Brainstorm:** when Luca says so, `brainstorm/SKILL.md`: many ideas in ten
-  quick rounds, sifted, the good ones on the planner.
-- **Deep dive:** when Luca says so, `deep-dive/SKILL.md`: one goal, pass after pass,
-  until two in a row find nothing. Offer it in one line when Luca asks for the same check
-  a second time, or has a long stretch away coming up.
+- **Three skills:** `brainstorm` (many ideas), `spar` (one open thing that has to be
+  great, opposed agents), `deep-dive` (one goal, pass after pass, until nothing's left
+  to find). `BRIEF.md` says which one fits and how a few words become a good brief:
+  that's Claude's work, never Luca's, and Luca doesn't have to name one. Start when
+  that's what Luca wants; offer it in one line when it's your own thought, or before a
+  long stretch away. The same check asked for a second time is a deep dive.
 - **Lump in:** before a batch, look for ideas touching the same screens or
   code, and name them. Only what he marked Go gets built.
 - **Remind:** when an idea's moment comes, say so in a line or two.

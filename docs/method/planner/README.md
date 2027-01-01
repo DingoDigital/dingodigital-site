@@ -47,6 +47,8 @@ true, or when something would gain more; look at it in each round.
 - **Pick** what a long session can move and prove here: speed, reliability, one area
   end to end. Not what waits on Luca's phone, eyes or accounts, and not a ten-minute job.
 - **title**: the goal in a few words. **why**: one or two lines, with what's known now.
+- Luca needs only say "deep dive" in that chat: the skill reads this slot. The prompt is for reading
+  and for other places.
 - **prompt**: starts with `/deep-dive`, stands alone, no more than Luca would read:
   the goal, how we'll know it's better (a number or a test), what's in and out, what's
   known already and was tried, the traps, and what must not change. The skill itself
