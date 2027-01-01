@@ -27,6 +27,7 @@ hub decides how repos, notes and context files are laid out, and says so.
   depending on each other)? What waits on Luca, and can it be made smaller?
 - **Messages to sessions are rare:** the rule is in `docs/method/README.md`.
 - **Weekly round:** a scheduled task wakes the hub on Sundays (Luca can change it).
+  `node tool/learned.mjs` shows what the projects wrote in their own notes that week.
 - **Ideas:** at most three at a time, each with what it costs, on the planner.
 - **Learn:** a mistake or a good trick becomes a lesson the same day, in place of
   an older line where possible. `status.mjs` says when a file grows too long.
@@ -45,7 +46,11 @@ hub decides how repos, notes and context files are laid out, and says so.
   (and `docs/method/PEERS`, and the front page if it's for everyone).
 - Documentation changes (method, notes, project list) go straight on `main`
   without asking (Luca, 2026-12-23).
-- After changing the starter: `node --test docs/method/starter/test.mjs`.
+- After changing the starter: `node --test docs/method/starter/test.mjs`. After
+  `catch_up.sh`: `bash docs/method/catch_up.test.sh`. After `planner/page.html`: its tests,
+  then all planners (Duel's own page too), always with `title` and the picture.
+  A page that comes back wrapped in an outer page (publish warns) shows as "untitled" in the
+  app: cut the wrapper with `edit_version`.
 
 ## The site
 - Going live (`node tool/deploy.mjs`) needs Luca's word. Look at

@@ -27,7 +27,7 @@ try {
       const theirs = ids(git('show', `${main ?? ahead}:docs/method/CHANGES.md`));
       if (p.repo !== 'DingoDigital/dingodigital-site') console.log('  method   ' + (theirs.length ? `${hub.filter(i => !theirs.includes(i)).length} entries behind the hub, ${theirs.filter(i => !hub.includes(i)).length} the hub lacks` : 'no copy'));
       // What every session reads first has to stay small.
-      const long = [['CLAUDE.md', 9000], ['docs/method/METHOD.md', 5000], ['docs/method/LESSONS.md', 16000], ['docs/method/README.md', 5000]].map(([f, max]) => [f, git('show', `${main ?? ahead}:${f}`)?.length ?? 0, max]).filter(([, n, max]) => n > max);
+      const long = [['CLAUDE.md', 9000], ['docs/method/METHOD.md', 5000], ['docs/method/LESSONS.md', 2000], ...['testing', 'builds', 'flutter', 'web', 'online'].map(l => [`docs/method/lessons/${l}.md`, 9000]), ['docs/method/planner/README.md', 11000], ['docs/method/README.md', 5000]].map(([f, max]) => [f, git('show', `${main ?? ahead}:${f}`)?.length ?? 0, max]).filter(([, n, max]) => n > max);
       for (const [f, n, max] of long) console.log(`  long     ${f}: ${n} characters, aim for under ${max}`);
     }
     for (const s of p.sites) { const code = run('curl', ['-s', '-o', '/dev/null', '-m', '15', '-w', '%{http_code} %{redirect_url}', `https://${s}/`]); console.log(`  site     ${s}: ${code ?? "doesn't answer"}`); }

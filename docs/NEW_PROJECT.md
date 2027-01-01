@@ -15,4 +15,7 @@
    `node tool/arrivals.mjs --seen`, and go live.
    It gets the common way in (`bloom` in `public/go.js`).
 
+A private repo in the organization doesn't get the app-building keys Darkroom and Duel have:
+once it becomes an app, ask Luca for those in the one sitting `docs/PIPELINE.md` describes.
+
 Not yet done from start to end with a real project (2026-12-25): fix here what turns out different.
